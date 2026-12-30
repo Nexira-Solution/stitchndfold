@@ -1,21 +1,46 @@
+import { unstable_noStore as noStore } from 'next/cache';
 import Navbar from '@/components/Navbar';
 import Footer from '@/components/Footer';
 import WhatsAppButton from '@/components/WhatsAppButton';
-// import BottomNav from '@/components/BottomNav';
 import { getNavCategories } from '@/lib/navCategories';
+import { dbConnect } from '@/lib/mongodb';
+import Settings from '@/models/Settings';
+
+async function getGlobalSettings() {
+  noStore();
+  if (!process.env.MONGODB_URI) {
+    return { freeShippingAbove: null, whatsapp: '' };
+  }
+  try {
+    await dbConnect();
+    const s = await Settings.findOne({ key: 'global' })
+      .select('freeShippingAbove whatsapp')
+      .lean();
+    return {
+      freeShippingAbove: s?.freeShippingAbove ?? null,
+      whatsapp: s?.whatsapp || '',
+    };
+  } catch {
+    return { freeShippingAbove: null, whatsapp: '' };
+  }
+}
 
 export default async function ShopLayout({ children }) {
-  // Cached on the server, so the navbar needs no /api/categories call per visitor
-  const categories = await getNavCategories();
+  const [categories, settings] = await Promise.all([
+    getNavCategories(),
+    getGlobalSettings(),
+  ]);
 
   return (
-    <div className="flex flex-col min-h-screen bg-[#FFF4F3] text-[#1E1520]">
-      <Navbar categories={categories} />
+    <div className="flex flex-col min-h-screen bg-[#F5ECF5] text-[#3A2A24]">
+      <Navbar
+        categories={categories}
+        whatsappNumber={settings.whatsapp}
+        freeShippingAbove={settings.freeShippingAbove}
+      />
       <main className="flex-1">{children}</main>
       <Footer />
-      <WhatsAppButton phone="919500381414" />
-      {/* Mobile Bottom Navigation Bar - Commented out. Uncomment below line to re-enable */}
-      {/* <BottomNav /> */}
+      {settings.whatsapp && <WhatsAppButton phone={settings.whatsapp} />}
     </div>
   );
 }

@@ -23,11 +23,11 @@ export default function RelatedProducts({
   return (
     <section className="relative mt-16 sm:mt-24" aria-labelledby="related-title">
       <Reveal className="text-center">
-        <h2 id="related-title" className="font-display font-bold text-3xl sm:text-4xl text-[#12233F]">
+        <h2 id="related-title" className="font-display font-bold text-3xl sm:text-4xl text-[#3A2A24]">
           {title}
         </h2>
         <LotusDivider className="mt-3" />
-        <p className="mt-2.5 text-sm sm:text-base text-[#7B5D69] max-w-md mx-auto">{subtitle}</p>
+        <p className="mt-2.5 text-sm sm:text-base text-[#76605F] max-w-md mx-auto">{subtitle}</p>
       </Reveal>
 
       <div className="relative mt-10">
@@ -49,7 +49,7 @@ export default function RelatedProducts({
       <div className="mt-2 flex justify-center">
         <Link
           href={viewAllHref}
-          className="group inline-flex items-center gap-2 rounded-full border-2 border-[#6B1838] px-7 py-3 font-semibold text-[#6B1838] transition-colors hover:bg-[#6B1838] hover:text-white"
+          className="group inline-flex items-center gap-2 rounded-full border-2 border-[#9A564E] px-7 py-3 font-semibold text-[#9A564E] transition-colors hover:bg-[#9A564E] hover:text-white"
         >
           View all products
           <ArrowRight size={18} className="transition-transform group-hover:translate-x-1" />

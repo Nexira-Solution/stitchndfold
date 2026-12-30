@@ -7,45 +7,12 @@ import { totalPiecesOf } from '@/lib/comboPieces';
 const CartContext = createContext(null);
 const STORAGE_KEY = 'lb_cart_v1';
 
-// ── Brand tokens: teal / gold / cream theme ────────────────
-// Palette: #064E4A #C49A45 #FFFDF5 #172A29 #E7DCC5
-const TEAL  = '#064E4A';
-const GOLD  = '#C49A45';
-const SAND  = '#E7DCC5';
-const PAPER = '#FFFDF5';
-const INK   = '#172A29';
-const RUST  = '#C2384F'; // kept as-is: out-of-stock / error needs to read as a warning
-
-const toastBase = {
-  duration: 2500,
-  style: {
-    fontFamily: 'inherit',
-    fontSize: '13px',
-    fontWeight: 600,
-    color: INK,
-    background: PAPER,
-    borderRadius: '4px',
-    padding: '10px 14px',
-    boxShadow: '0 2px 12px rgba(23,42,41,0.10)',
-    borderLeft: `3px solid ${GOLD}`,
-  },
-};
-
-function brandToast(message, opts = {}) {
-  return toast(
-    () => (
-      <div style={{ display: 'flex', flexDirection: 'column', gap: 1 }}>
-        <span>{message}</span>
-        <span style={{ fontSize: 9, color: '#12233F', fontWeight: 700, letterSpacing: '1px', textTransform: 'uppercase' }}>
-          Jai Womens World
-        </span>
-      </div>
-    ),
-    { ...toastBase, ...opts }
-  );
+// Uses the global Stitch & Fold <Toaster /> pill style configured in app/layout.js.
+function notify(message, type = 'success') {
+  if (type === 'error') return toast.error(message, { id: 'sf-cart' });
+  if (type === 'info') return toast(message, { id: 'sf-cart' });
+  return toast.success(message, { id: 'sf-cart' });
 }
-
-const warnStyle = { ...toastBase.style, borderLeftColor: SAND };
 
 // A cart/order line is unique per product+variant+size AND per sleeve/zip/
 // pant/shawl selection, and for color-pack combos per pack size + color
@@ -134,21 +101,18 @@ export function CartProvider({ children }) {
     const { list, status } = mergeLine(itemsRef.current, item);
 
     if (status === 'blocked') {
-      brandToast('Sorry, this item is out of stock', {
-        icon: '⚠️',
-        style: { ...toastBase.style, borderLeftColor: RUST },
-      });
+      notify('Sorry, this item is out of stock', 'error');
       return;
     }
 
     commit(list);
 
     if (status === 'clamped') {
-      brandToast('Only limited stock available. Quantity adjusted', { icon: '⚠️', style: warnStyle });
+      notify('Only limited stock available. Quantity adjusted', 'info');
       return;
     }
 
-    brandToast('Added to cart', { icon: '✓' });
+    notify('Added to cart', 'success');
   }, [commit]);
 
   // Adds several lines at once as a single state update, with one summary toast.
@@ -171,19 +135,16 @@ export function CartProvider({ children }) {
     if (next !== itemsRef.current) commit(next);
 
     if (addedCount === 0 && blockedCount > 0) {
-      brandToast('Sorry, those items are out of stock', {
-        icon: '⚠️',
-        style: { ...toastBase.style, borderLeftColor: RUST },
-      });
+      notify('Sorry, those items are out of stock', 'error');
       return;
     }
 
     if (clampedCount > 0 || blockedCount > 0) {
-      brandToast('Added to cart. Some quantities were limited by stock', { icon: '⚠️', style: warnStyle });
+      notify('Added to cart. Some quantities were limited by stock', 'info');
       return;
     }
 
-    brandToast('Added to cart', { icon: '✓' });
+    notify('Added to cart', 'success');
   }, [commit]);
 
   const updateQty = useCallback((key, qty) => {
@@ -199,13 +160,13 @@ export function CartProvider({ children }) {
     commit(next);
 
     if (hitMax !== null) {
-      brandToast(`Only ${hitMax} left in stock`, { icon: '⚠️', style: warnStyle });
+      notify(`Only ${hitMax} left in stock`, 'info');
     }
   }, [commit]);
 
   const removeItem = useCallback((key) => {
     commit(itemsRef.current.filter((i) => cartKey(i) !== key));
-    brandToast('Removed from cart', { icon: '🗑️', style: warnStyle });
+    notify('Removed from cart', 'info');
   }, [commit]);
 
   // Removes several lines at once with one toast (used when the server says
@@ -214,7 +175,7 @@ export function CartProvider({ children }) {
     if (!keys?.length) return;
     const set = new Set(keys);
     commit(itemsRef.current.filter((i) => !set.has(cartKey(i))));
-    brandToast('Some items are no longer available and were removed', { icon: '⚠️', style: warnStyle });
+    notify('Some items are no longer available and were removed', 'info');
   }, [commit]);
 
   // Applies server updates: updates: [{ key, price, image }]. Shows one toast if price changed.
@@ -251,7 +212,7 @@ export function CartProvider({ children }) {
     if (anyChanged) {
       commit(next);
       if (priceChanged) {
-        brandToast('Some prices were updated', { icon: 'ℹ️', style: warnStyle });
+        notify('Some prices were updated', 'info');
       }
     }
   }, [commit]);
@@ -267,10 +228,7 @@ export function CartProvider({ children }) {
 
   const clearCart = useCallback(() => {
     commit([]);
-    brandToast('Cart cleared', {
-      icon: '✕',
-      style: { ...toastBase.style, borderLeftColor: TEAL },
-    });
+    notify('Cart cleared', 'info');
   }, [commit]);
 
   const value = useMemo(() => {

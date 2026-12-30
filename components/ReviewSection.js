@@ -31,23 +31,23 @@ export default function ReviewSection({ reviews = [] }) {
   };
 
   return (
-    <section className="py-20 bg-gradient-to-b from-[#FFF4F3] via-[#FCE4E8]/40 to-[#FFF4F3] border-t border-[#F5D5DB]">
+    <section className="py-20 bg-gradient-to-b from-[#F5ECF5] via-[#ECE0EC]/40 to-[#F5ECF5] border-t border-[#E3D4D9]">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         
         {/* Editorial Section Heading */}
         <div className="flex flex-col items-center text-center mb-12">
-          <span className="text-[11px] font-semibold uppercase tracking-[0.22em] text-[#B02F5E] mb-2">
+          <span className="text-[11px] font-semibold uppercase tracking-[0.22em] text-[#B86F66] mb-2">
             Love From Our Customers
           </span>
-          <h2 className="font-display text-2xl sm:text-4xl font-semibold text-[#12233F] tracking-tight">
+          <h2 className="font-display text-2xl sm:text-4xl font-semibold text-[#3A2A24] tracking-tight">
             Stories That Make Us Smile
           </h2>
           <div className="flex items-center justify-center gap-3 mt-4">
-            <span className="w-8 h-px bg-[#F5D5DB]" />
-            <span className="w-1.5 h-1.5 rounded-full bg-[#D9A441]" />
-            <span className="w-8 h-px bg-[#F5D5DB]" />
+            <span className="w-8 h-px bg-[#E3D4D9]" />
+            <span className="w-1.5 h-1.5 rounded-full bg-[#B58A63]" />
+            <span className="w-8 h-px bg-[#E3D4D9]" />
           </div>
-          <p className="text-xs sm:text-sm text-[#7B5D69] font-light max-w-md mt-3">
+          <p className="text-xs sm:text-sm text-[#76605F] font-light max-w-md mt-3">
             Every purchase tells a story. Discover genuine experiences shared by our valued patrons across India.
           </p>
 
@@ -55,14 +55,14 @@ export default function ReviewSection({ reviews = [] }) {
           <div className="hidden sm:flex items-center gap-2 mt-6">
             <button
               onClick={() => scrollByAmount(-1)}
-              className="w-10 h-10 rounded-full flex items-center justify-center border border-[#F5D5DB] bg-white text-[#12233F] hover:border-[#B02F5E] hover:text-[#B02F5E] transition-colors shadow-xs"
+              className="w-10 h-10 rounded-full flex items-center justify-center border border-[#E3D4D9] bg-white text-[#3A2A24] hover:border-[#B86F66] hover:text-[#B86F66] transition-colors shadow-xs"
               aria-label="Previous Testimonials"
             >
               <ChevronLeft size={17} strokeWidth={1.5} />
             </button>
             <button
               onClick={() => scrollByAmount(1)}
-              className="w-10 h-10 rounded-full flex items-center justify-center border border-[#F5D5DB] bg-white text-[#12233F] hover:border-[#B02F5E] hover:text-[#B02F5E] transition-colors shadow-xs"
+              className="w-10 h-10 rounded-full flex items-center justify-center border border-[#E3D4D9] bg-white text-[#3A2A24] hover:border-[#B86F66] hover:text-[#B86F66] transition-colors shadow-xs"
               aria-label="Next Testimonials"
             >
               <ChevronRight size={17} strokeWidth={1.5} />
@@ -85,7 +85,7 @@ export default function ReviewSection({ reviews = [] }) {
               <div
                 key={r._id}
                 data-review-card
-                className="shrink-0 w-[290px] sm:w-[350px] snap-start bg-white rounded-lg p-6 border border-[#F5D5DB] shadow-card flex flex-col justify-between hover:border-[#F4A7BA] transition-all"
+                className="shrink-0 w-[290px] sm:w-[350px] snap-start bg-white rounded-lg p-6 border border-[#E3D4D9] shadow-card flex flex-col justify-between hover:border-[#D59E96] transition-all"
               >
                 <div>
                   {/* Top: Stars + Quote Icon */}
@@ -95,39 +95,39 @@ export default function ReviewSection({ reviews = [] }) {
                         <Star
                           key={i}
                           size={14}
-                          className={i < rating ? 'text-[#D9A441] fill-[#D9A441]' : 'text-[#F5D5DB]'}
+                          className={i < rating ? 'text-[#B58A63] fill-[#B58A63]' : 'text-[#E3D4D9]'}
                         />
                       ))}
                     </div>
-                    <Quote size={18} className="text-[#F4A7BA]/50" />
+                    <Quote size={18} className="text-[#D59E96]/50" />
                   </div>
 
                   {/* Title & Comment */}
                   {r.title && (
-                    <h3 className="font-display font-medium text-sm sm:text-base text-[#12233F] mb-1.5 leading-snug">
+                    <h3 className="font-display font-medium text-sm sm:text-base text-[#3A2A24] mb-1.5 leading-snug">
                       &ldquo;{r.title}&rdquo;
                     </h3>
                   )}
-                  <p className="text-xs sm:text-[13px] text-[#7B5D69] font-light leading-relaxed line-clamp-4">
+                  <p className="text-xs sm:text-[13px] text-[#76605F] font-light leading-relaxed line-clamp-4">
                     {r.comment}
                   </p>
 
                   {/* Product Tag */}
                   {productName && (
-                    <span className="inline-block mt-3 text-[10.5px] uppercase tracking-wider text-[#B02F5E] bg-[#FCE4E8] px-2.5 py-0.5 rounded font-medium">
+                    <span className="inline-block mt-3 text-[10.5px] uppercase tracking-wider text-[#B86F66] bg-[#ECE0EC] px-2.5 py-0.5 rounded font-medium">
                       {productName}
                     </span>
                   )}
 
                   {/* Customer Review Photos */}
                   {images.length > 0 && (
-                    <div className="flex gap-2 mt-4 pt-3 border-t border-[#F5D5DB]">
+                    <div className="flex gap-2 mt-4 pt-3 border-t border-[#E3D4D9]">
                       {images.slice(0, 3).map((img, idx) => (
                         <button
                           key={idx}
                           type="button"
                           onClick={() => setLightbox(img)}
-                          className="relative w-12 h-12 rounded overflow-hidden border border-[#F5D5DB] group cursor-pointer shrink-0"
+                          className="relative w-12 h-12 rounded overflow-hidden border border-[#E3D4D9] group cursor-pointer shrink-0"
                           aria-label="Enlarge review photo"
                         >
                           <Image
@@ -147,15 +147,15 @@ export default function ReviewSection({ reviews = [] }) {
                 </div>
 
                 {/* Footer: Customer Name & Verified Badge */}
-                <div className="mt-6 pt-4 border-t border-[#F5D5DB] flex items-center justify-between text-xs">
+                <div className="mt-6 pt-4 border-t border-[#E3D4D9] flex items-center justify-between text-xs">
                   <div>
-                    <span className="font-semibold text-[#12233F] block">{customerName}</span>
-                    <span className="text-[10px] text-[#7B5D69] block mt-0.5">
+                    <span className="font-semibold text-[#3A2A24] block">{customerName}</span>
+                    <span className="text-[10px] text-[#76605F] block mt-0.5">
                       {r.city || 'Verified Buyer'}
                     </span>
                   </div>
-                  <div className="flex items-center gap-1 text-[10.5px] text-[#B02F5E] font-medium bg-[#FFF4F3] px-2 py-0.5 rounded-full border border-[#F5D5DB]">
-                    <CheckCircle size={11} className="text-[#D9A441]" />
+                  <div className="flex items-center gap-1 text-[10.5px] text-[#B86F66] font-medium bg-[#F5ECF5] px-2 py-0.5 rounded-full border border-[#E3D4D9]">
+                    <CheckCircle size={11} className="text-[#B58A63]" />
                     <span>Verified</span>
                   </div>
                 </div>

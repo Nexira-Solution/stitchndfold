@@ -1,127 +1,163 @@
+'use client';
+
 import Link from 'next/link';
 import Image from 'next/image';
-import { ArrowRight, Play, Gift, Percent, BadgeCheck, Headphones } from 'lucide-react';
-import { BlossomBranch, SilkWaves, FallingPetals, LotusDivider } from '@/components/Decor';
-
-const PILLS = [
-  { Icon: Gift, a: 'New', b: 'Arrivals', href: '/products' },
-  { Icon: Percent, a: 'Exclusive', b: 'Offers', href: '/combo' },
-  { Icon: BadgeCheck, a: 'Premium', b: 'Quality', href: '/products' },
-  { Icon: Headphones, a: 'Fast', b: 'Support', href: 'https://wa.me/919500381414' },
-];
-
-const CATEGORIES = ['Sarees', 'Churidars', 'Kurtis', 'Nighties', 'Inners'];
+import { motion, useScroll, useTransform } from 'framer-motion';
+import { useRef } from 'react';
+import { ArrowRight } from 'lucide-react';
+import { BotanicalSprig, StitchPath } from '@/components/Decor';
 
 /**
- * Landing hero: text on the left, the model inside a gold-lit arch, four
- * floating shortcut pills on the right. Shown when no admin banners exist.
+ * Stitch & Fold signature hero section matching the editorial boutique blueprint.
+ * Shown when no admin banners exist.
  */
-export default function Hero({ watchHref = '/combo' }) {
+export default function Hero() {
+  const sectionRef = useRef(null);
+  const { scrollYProgress } = useScroll({
+    target: sectionRef,
+    offset: ['start start', 'end start'],
+  });
+
+  const imgY = useTransform(scrollYProgress, [0, 1], ['0%', '8%']);
+  const imgScale = useTransform(scrollYProgress, [0, 1], [1, 1.05]);
+
   return (
-    <section className="relative overflow-hidden bg-gradient-to-br from-[#FFE6EA] via-[#FFF1F1] to-[#FFF8F7]">
-      <BlossomBranch className="w-[170px] sm:w-[250px] lg:w-[300px] opacity-90" />
-      <FallingPetals count={7} />
-      {/* translucent silk veil behind the model */}
-      <div className="pointer-events-none absolute -right-24 -top-24 h-[420px] w-[420px] rounded-full bg-gradient-to-br from-[#FFD3DE]/70 to-transparent blur-2xl" />
+    <section
+      ref={sectionRef}
+      className="relative overflow-hidden paper-texture bg-gradient-to-br from-[#F5ECF5] via-[#ECE0EC]/75 to-[#FCF9FC]"
+    >
+      {/* Subtle botanical framing */}
+      <BotanicalSprig flip className="absolute top-3 -right-6 w-40 sm:w-56 lg:w-64 opacity-75 z-10" />
+      <BotanicalSprig className="hidden lg:block absolute bottom-8 -left-10 w-44 opacity-40 z-0" />
 
-      <div className="relative z-10 mx-auto max-w-7xl px-5 sm:px-8 pt-14 sm:pt-16 lg:pt-14 pb-36 sm:pb-44 lg:pb-52">
-        <div className="grid grid-cols-1 lg:grid-cols-12 items-center gap-10 lg:gap-6">
-          {/* Copy */}
-          <div className="lg:col-span-6 text-center lg:text-left order-2 lg:order-1">
-            <LotusDivider className="lg:justify-start mb-4 hero-in" />
-            <h1 className="font-display font-bold text-[#12233F] leading-[1.08] text-[40px] sm:text-6xl lg:text-[64px]">
-              <span className="block hero-in" style={{ animationDelay: '.05s' }}>The Complete</span>
-              <span className="block text-[#B02F5E] hero-in" style={{ animationDelay: '.18s' }}>Women&rsquo;s Fashion</span>
-              <span className="block hero-in" style={{ animationDelay: '.3s' }}>Destination</span>
-            </h1>
+      {/* Soft blush halo behind the hero mannequin */}
+      <div
+        className="pointer-events-none absolute right-[-6%] top-[8%] h-[420px] w-[420px] sm:h-[540px] sm:w-[540px] rounded-full bg-gradient-to-br from-[#EADCEB]/80 via-[#ECE0EC]/60 to-transparent blur-3xl"
+        aria-hidden="true"
+      />
 
-            <ul
-              className="mt-6 flex flex-wrap justify-center lg:justify-start items-center gap-y-1 font-display font-semibold text-[#12233F] text-[15px] sm:text-lg hero-in"
-              style={{ animationDelay: '.42s' }}
+      <div className="relative z-10 mx-auto max-w-7xl px-5 sm:px-8 pt-10 sm:pt-14 lg:pt-16 pb-16 sm:pb-20 lg:pb-24">
+        <div className="grid grid-cols-1 lg:grid-cols-12 items-center gap-10 lg:gap-8">
+          {/* Left Editorial Copy */}
+          <div className="lg:col-span-6 text-center lg:text-left order-2 lg:order-1 relative">
+            <motion.p
+              initial={{ opacity: 0, y: 14 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
+              className="font-script text-[28px] sm:text-[34px] text-[#B86F66] leading-tight mb-1"
             >
-              {CATEGORIES.map((c, i) => (
-                <li key={c} className="flex items-center">
-                  <Link href={`/category/${c.toLowerCase()}`} className="px-3 hover:text-[#B02F5E] transition-colors">
-                    {c}
-                  </Link>
-                  {i < CATEGORIES.length - 1 && <span className="h-4 w-px bg-[#12233F]/40" aria-hidden="true" />}
-                </li>
-              ))}
-            </ul>
+              Handcrafted Attire
+            </motion.p>
 
-            <p className="mt-5 text-base sm:text-lg text-[#12233F]/85 leading-relaxed hero-in" style={{ animationDelay: '.52s' }}>
-              Elegance for Every Occasion,
-              <br className="hidden sm:block" /> Comfort for Everyday Life.
-            </p>
+            <motion.h1
+              initial={{ opacity: 0, y: 18 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.8, delay: 0.08, ease: [0.22, 1, 0.36, 1] }}
+              className="font-display font-bold text-[#3A2A24] leading-[0.98] tracking-[-0.02em]"
+              style={{ fontSize: 'clamp(3.1rem, 6.2vw, 5.2rem)' }}
+            >
+              Stitch <span className="italic font-semibold text-[#9A564E]">&amp;</span> Fold
+            </motion.h1>
 
-            <div className="mt-8 flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-4 hero-in" style={{ animationDelay: '.62s' }}>
+            <motion.p
+              initial={{ opacity: 0, y: 16 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.8, delay: 0.18, ease: [0.22, 1, 0.36, 1] }}
+              className="mt-3 sm:mt-4 font-display font-medium text-[#3A2A24] leading-snug"
+              style={{ fontSize: 'clamp(1.35rem, 2.5vw, 1.95rem)' }}
+            >
+              Where Fabric Becomes <span className="italic text-[#76605F]">Your Story</span>
+            </motion.p>
+
+            <motion.p
+              initial={{ opacity: 0, y: 16 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.8, delay: 0.28, ease: [0.22, 1, 0.36, 1] }}
+              className="mt-4 text-sm sm:text-[15.5px] text-[#76605F] max-w-md mx-auto lg:mx-0 leading-relaxed"
+            >
+              Discover thoughtfully crafted fashion, beautiful fabrics and timeless designs made with care.
+            </motion.p>
+
+            <motion.div
+              initial={{ opacity: 0, y: 14 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.75, delay: 0.38, ease: [0.22, 1, 0.36, 1] }}
+              className="mt-7 sm:mt-8 flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-4"
+            >
               <Link
                 href="/products"
-                className="group w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-full bg-[#12233F] px-8 py-4 text-white font-semibold shadow-[0_16px_30px_-14px_rgba(18,35,63,.8)] hover:bg-[#6B1838] transition-colors"
+                className="btn-stitched group text-sm sm:text-[15px] px-8 py-3.5"
               >
-                Shop Collections
-                <ArrowRight size={18} className="transition-transform group-hover:translate-x-1" />
+                <span>Explore Collection</span>
+                <ArrowRight size={16} className="transition-transform duration-300 group-hover:translate-x-1" />
               </Link>
-              <Link href={watchHref} className="group inline-flex items-center gap-3 text-[#12233F] font-medium">
-                <span className="grid h-12 w-12 place-items-center rounded-full border-2 border-[#B02F5E] bg-white text-[#B02F5E] transition-all group-hover:bg-[#B02F5E] group-hover:text-white animate-pulse-ring">
-                  <Play size={18} className="ml-0.5 fill-current" />
-                </span>
-                Watch Collection
+              <Link
+                href="/about"
+                className="text-sm font-medium text-[#3A2A24] hover:text-[#9A564E] underline underline-offset-4 decoration-dashed decoration-[#D59E96] transition-colors"
+              >
+                Our Craft Story
               </Link>
+            </motion.div>
+
+            {/* Decorative animated stitch line leading toward the garment */}
+            <div className="hidden lg:block mt-6 -mr-16 relative z-20">
+              <StitchPath variant="heart" className="w-[340px] h-12" />
             </div>
           </div>
 
-          {/* Model in arch */}
-          <div className="lg:col-span-6 order-1 lg:order-2 relative flex justify-center">
-            <div className="relative w-[78%] max-w-[400px] sm:max-w-[430px] hero-arch">
-              <div className="absolute -inset-3 rounded-t-[999px] rounded-b-[36px] bg-gradient-to-b from-[#F6D573]/80 via-[#FFE9A6]/40 to-transparent blur-[2px]" aria-hidden="true" />
-              <div className="relative aspect-[4/5.1] overflow-hidden rounded-t-[999px] rounded-b-[32px] gold-frame bg-[#FCE4E8] shadow-[0_30px_60px_-24px_rgba(107,24,56,.55)]" style={{ borderWidth: 3 }}>
-                <Image
-                  src="/images/hero/hero-model.jpg"
-                  alt="Woman wearing a navy silk saree with a pink and gold zari border"
-                  fill
-                  priority
-                  sizes="(max-width:1024px) 80vw, 430px"
-                  className="object-cover object-top"
-                />
-                <span className="shine-sweep absolute inset-0 overflow-hidden" aria-hidden="true" />
-              </div>
-            </div>
+          {/* Right Editorial Mannequin Frame */}
+          <div className="lg:col-span-6 order-1 lg:order-2 flex justify-center lg:justify-end">
+            <motion.div
+              initial={{ opacity: 0, scale: 0.94, y: 20 }}
+              animate={{ opacity: 1, scale: 1, y: 0 }}
+              transition={{ duration: 0.95, delay: 0.1, ease: [0.22, 1, 0.36, 1] }}
+              className="relative w-full max-w-[340px] sm:max-w-[420px] lg:max-w-[470px]"
+            >
+              {/* Outer dashed stitching arc accent */}
+              <div
+                className="pointer-events-none absolute -inset-3 sm:-inset-4 rounded-t-[999px] rounded-b-[48px] border border-dashed border-[#B86F66]/40"
+                aria-hidden="true"
+              />
 
-            {/* Floating shortcut pills (right on desktop, strip under the arch on mobile) */}
-            <ul className="absolute -right-2 xl:-right-6 top-6 hidden lg:flex flex-col gap-4" aria-label="Shortcuts">
-              {PILLS.map(({ Icon, a, b, href }, i) => (
-                <li key={a} className="animate-float" style={{ animationDelay: `${i * 0.5}s` }}>
-                  <Link
-                    href={href}
-                    className="flex w-[148px] items-center gap-3 rounded-full bg-white/80 backdrop-blur-md border border-white px-4 py-3 shadow-[0_10px_24px_-14px_rgba(107,24,56,.5)] hover:bg-white hover:-translate-x-1 transition-all"
-                  >
-                    <Icon size={26} strokeWidth={1.4} className="text-[#B02F5E] shrink-0" />
-                    <span className="text-[13px] font-medium leading-tight text-[#12233F]">
-                      {a}
-                      <br />
-                      {b}
-                    </span>
-                  </Link>
-                </li>
-              ))}
-            </ul>
+              {/* Main organic arched photo container */}
+              <div className="relative aspect-[3/3.65] overflow-hidden rounded-t-[999px] rounded-b-[40px] bg-[#ECE0EC] border-2 border-[#FCF9FC] shadow-[0_28px_60px_-24px_rgba(70,41,35,0.3)]">
+                <motion.div
+                  style={{ y: imgY, scale: imgScale }}
+                  className="relative w-full h-full"
+                >
+                  <Image
+                    src="/images/hero-mannequin.jpg"
+                    alt="Handcrafted ivory embroidered Indian dress on a dressmaker mannequin with dusty rose dupatta"
+                    fill
+                    priority
+                    sizes="(max-width: 640px) 90vw, (max-width: 1024px) 60vw, 470px"
+                    className="object-cover object-top"
+                  />
+                </motion.div>
+              </div>
+            </motion.div>
           </div>
         </div>
-
-        <ul className="lg:hidden mt-10 order-3 grid grid-cols-2 sm:grid-cols-4 gap-3 relative z-10" aria-label="Shortcuts">
-          {PILLS.map(({ Icon, a, b, href }) => (
-            <li key={a}>
-              <Link href={href} className="flex items-center gap-2.5 rounded-full bg-white/85 border border-white px-4 py-2.5 shadow-sm active:scale-95 transition-transform">
-                <Icon size={22} strokeWidth={1.4} className="text-[#B02F5E] shrink-0" />
-                <span className="text-[12.5px] font-medium leading-tight text-[#12233F]">{a} {b}</span>
-              </Link>
-            </li>
-          ))}
-        </ul>
       </div>
 
-      <SilkWaves />
+      {/* Organic curved bottom divider */}
+      <svg
+        viewBox="0 0 1440 48"
+        preserveAspectRatio="none"
+        aria-hidden="true"
+        className="block w-full h-8 sm:h-11 -mb-px"
+      >
+        <path
+          d="M0,26 C320,4 620,44 960,20 C1200,4 1340,28 1440,18 L1440,48 L0,48 Z"
+          fill="#FCF9FC"
+        />
+        <path
+          d="M0,26 C320,4 620,44 960,20 C1200,4 1340,28 1440,18"
+          fill="none"
+          stroke="#E3D4D9"
+          strokeWidth="1.2"
+        />
+      </svg>
     </section>
   );
 }

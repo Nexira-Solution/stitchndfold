@@ -13,16 +13,16 @@ export async function generateMetadata({ params }) {
   try {
     const data = await getData(slug);
     if (!data?.product) return {};
-    const firstImage = data.product.variants?.[0]?.images?.[0] || '/Jai-logo.jpeg';
+    const firstImage = data.product.variants?.[0]?.images?.[0] || '/logo.png';
     const price = data.product.basePrice || data.product.variants?.[0]?.price || 0;
 
     return {
-      title: `${data.product.name} | Jai Womens World`,
+      title: data.product.name,
       description:
         data.product.description?.slice(0, 160) ||
-        `Explore ${data.product.name} at Jai Womens World. Premium quality women's boutique fashion in Tiruvannamalai, Tamil Nadu. Fast delivery across India.`,
+        `Explore ${data.product.name} at Stitch & Fold — thoughtfully crafted boutique fashion delivered across India.`,
       openGraph: {
-        title: `${data.product.name} | Jai Womens World`,
+        title: `${data.product.name} | Stitch & Fold`,
         description: data.product.description?.slice(0, 160),
         images: [firstImage],
       },
@@ -32,9 +32,7 @@ export async function generateMetadata({ params }) {
       },
     };
   } catch {
-    return {
-      title: 'Product | Jai Womens World',
-    };
+    return { title: 'Product' };
   }
 }
 
@@ -50,31 +48,24 @@ export default async function Page({ params }) {
 
   const trimmed = { ...data, related: (data.related || []).map(toCardProduct) };
 
-  // JSON-LD Product Schema
   const firstVariant = data.product.variants?.[0];
   const price = data.product.basePrice || firstVariant?.price || 0;
   const productSchema = {
     '@context': 'https://schema.org',
     '@type': 'Product',
     name: data.product.name,
-    image: firstVariant?.images || ['/Jai-logo.jpeg'],
-    description: data.product.description || `Handcrafted women's fashion design by Jai Womens World.`,
-    brand: {
-      '@type': 'Brand',
-      name: 'Jai Womens World',
-    },
+    image: firstVariant?.images || ['/logo.png'],
+    description: data.product.description || 'Thoughtfully crafted boutique design by Stitch & Fold.',
+    brand: { '@type': 'Brand', name: 'Stitch & Fold' },
     offers: {
       '@type': 'Offer',
       priceCurrency: 'INR',
-      price: price,
+      price,
       availability:
-        firstVariant?.stock > 0
+        firstVariant?.sizes?.some((s) => (s.stock || 0) > 0) || firstVariant?.stock > 0
           ? 'https://schema.org/InStock'
           : 'https://schema.org/OutOfStock',
-      seller: {
-        '@type': 'Organization',
-        name: 'Jai Womens World',
-      },
+      seller: { '@type': 'Organization', name: 'Stitch & Fold' },
     },
   };
 

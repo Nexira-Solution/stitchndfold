@@ -3,241 +3,180 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
-import { ArrowRight, Shirt, Sparkles, Moon, Heart, Flower2, ChevronLeft, ChevronRight } from 'lucide-react';
-import { BlossomBranch, SilkWaves, FallingPetals, LotusDivider } from '@/components/Decor';
+import { ArrowUpRight } from 'lucide-react';
+import { BotanicalSprig, StitchPath } from '@/components/Decor';
 
-// Local artwork keyed by what the category name sounds like.
-const ARTWORK = [
-  { test: /saree|sari/i, src: '/images/categories/sarees.jpg', Icon: Sparkles },
-  { test: /churidar|salwar|suit|dress/i, src: '/images/categories/churidars.jpg', Icon: Shirt },
-  { test: /kurti|kurta|top|umbrella/i, src: '/images/categories/kurtis.jpg', Icon: Shirt },
-  { test: /nighty|night|sleep|lounge/i, src: '/images/categories/nighties.jpg', Icon: Moon },
-  { test: /inner|lingerie|bra|panty|combo|2-piece/i, src: '/images/categories/inners.jpg', Icon: Heart },
-  { test: /fragrance|perfume|scent/i, src: '/images/categories/fragrances.jpg', Icon: Flower2 },
+const FALLBACK_ART = [
+  { test: /fabric|material|cotton|linen|silk|saree/i, src: '/images/categories/fabrics.jpg' },
+  { test: /dress|outfit|kurti|kurta|anarkali|churidar|salwar|gown/i, src: '/images/categories/dresses.jpg' },
+  { test: /embroider|craft|stitch|hand/i, src: '/images/categories/embroidery.jpg' },
+  { test: /bag|accessor|tote|purse|pouch/i, src: '/images/categories/bags.jpg' },
+  { test: /decor|home|cushion|pillow|nighty|lounge/i, src: '/images/categories/decor.jpg' },
 ];
-const CYCLE = ARTWORK.map((a) => a.src);
+const ART_CYCLE = FALLBACK_ART.map((a) => a.src);
 
-const DEFAULTS = [
-  { _id: 'd1', name: 'Sarees', slug: 'sarees' },
-  { _id: 'd2', name: 'Churidars', slug: 'churidars' },
-  { _id: 'd3', name: 'Kurtis', slug: 'kurtis' },
-  { _id: 'd4', name: 'Nighties', slug: 'nighties' },
-  { _id: 'd5', name: 'Inners', slug: 'inners' },
-  { _id: 'd6', name: 'Fragrances', slug: 'fragrances' },
+const DEFAULT_CATEGORIES = [
+  { _id: 'cat-fabrics', name: 'Fabrics & Materials', slug: 'fabrics-materials', fallbackSrc: '/images/categories/fabrics.jpg' },
+  { _id: 'cat-dresses', name: 'Dresses & Outfits', slug: 'dresses-outfits', fallbackSrc: '/images/categories/dresses.jpg' },
+  { _id: 'cat-embroidery', name: 'Embroidery Crafts', slug: 'embroidery-crafts', fallbackSrc: '/images/categories/embroidery.jpg' },
+  { _id: 'cat-bags', name: 'Bags & Accessories', slug: 'bags-accessories', fallbackSrc: '/images/categories/bags.jpg' },
+  { _id: 'cat-decor', name: 'Home Decor', slug: 'home-decor', fallbackSrc: '/images/categories/decor.jpg' },
 ];
-
-const TILTS = [-3.5, 2.5, -2, 3, -2.5, 2];
 
 export default function CategoryShowcase({ categories = [] }) {
   const list = useMemo(() => {
-    const base = categories.length ? categories.slice(0, 10) : DEFAULTS;
+    const hasDb = Array.isArray(categories) && categories.length > 0;
+    const base = hasDb ? categories.slice(0, 12) : DEFAULT_CATEGORIES;
     return base.map((c, i) => {
-      const art = ARTWORK.find((a) => a.test.test(`${c.name} ${c.slug}`));
+      const matched = FALLBACK_ART.find((a) => a.test.test(`${c.name} ${c.slug}`));
+      const src = c.image || c.fallbackSrc || matched?.src || ART_CYCLE[i % ART_CYCLE.length];
       return {
-        id: String(c._id),
+        id: String(c._id || c.slug || i),
         name: c.name,
-        slug: c.slug,
-        image: c.image || art?.src || CYCLE[i % CYCLE.length],
-        Icon: art?.Icon || Shirt,
-        remote: !!c.image && /^https?:/i.test(c.image),
+        href: hasDb ? `/category/${c.slug}` : '/products',
+        image: src,
+        remote: /^https?:/i.test(src),
       };
     });
   }, [categories]);
 
-  const n = list.length;
-
-  // Triplicate the list for seamless infinite looping (Set 1, Set 2, Set 3)
-  const displayList = useMemo(() => {
+  // Triplicate for seamless infinite right-to-left scrolling
+  const loopList = useMemo(() => {
     if (!list.length) return [];
     return [...list, ...list, ...list].map((item, idx) => ({
       ...item,
       uniqueKey: `${item.id}-${idx}`,
-      originalIndex: idx % list.length,
-      setIndex: Math.floor(idx / list.length),
     }));
   }, [list]);
 
-  const [active, setActive] = useState(Math.min(2, n - 1));
-  const [isInteracting, setIsInteracting] = useState(false);
-  const [isHovered, setIsHovered] = useState(false);
-  const [prefersReducedMotion, setPrefersReducedMotion] = useState(false);
-
   const railRef = useRef(null);
-  const itemRefs = useRef([]);
-  const ticking = useRef(false);
+  const trackRef = useRef(null);
   const setWidthRef = useRef(0);
-  const resumeTimeoutRef = useRef(null);
-
-  // Drag interaction refs
-  const isMouseDownRef = useRef(false);
+  const isHoveredRef = useRef(false);
+  const isInteractingRef = useRef(false);
+  const isDraggingRef = useRef(false);
   const dragStartXRef = useRef(0);
-  const dragStartScrollLeftRef = useRef(0);
+  const dragStartScrollRef = useRef(0);
   const hasMovedRef = useRef(false);
+  const resumeTimerRef = useRef(null);
+  const [reducedMotion, setReducedMotion] = useState(false);
 
-  // Measure pixel width of one complete set of cards
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
+    setReducedMotion(mq.matches);
+    const onChange = (e) => setReducedMotion(e.matches);
+    mq.addEventListener?.('change', onChange);
+    return () => mq.removeEventListener?.('change', onChange);
+  }, []);
+
   const measure = useCallback(() => {
-    const rail = railRef.current;
-    if (!rail || n === 0) return 0;
-    const el0 = itemRefs.current[0];
-    const elN = itemRefs.current[n];
-    if (el0 && elN) {
-      const setW = elN.offsetLeft - el0.offsetLeft;
-      setWidthRef.current = setW;
-      return setW;
-    }
-    return 0;
-  }, [n]);
+    const track = trackRef.current;
+    if (!track || !list.length) return 0;
+    const single = track.scrollWidth / 3;
+    setWidthRef.current = single;
+    return single;
+  }, [list.length]);
 
-  // Center the active card in Set 2 on mount
   useEffect(() => {
     const rail = railRef.current;
-    if (!rail || n === 0) return;
-
+    if (!rail || !list.length) return;
     const timer = setTimeout(() => {
-      measure();
-      const activeEl = itemRefs.current[n + active];
-      if (activeEl && rail) {
-        rail.scrollLeft = activeEl.offsetLeft - (rail.clientWidth - activeEl.offsetWidth) / 2;
-      }
+      const single = measure();
+      if (single > 0) rail.scrollLeft = single;
     }, 60);
-
     window.addEventListener('resize', measure);
     return () => {
       clearTimeout(timer);
       window.removeEventListener('resize', measure);
     };
-  }, [n, active, measure]);
+  }, [list.length, measure]);
 
-  // Check accessibility preference
+  // Seamless right-to-left continuous auto-scroll (pauses on hover or manual drag/touch)
   useEffect(() => {
-    if (typeof window === 'undefined') return;
-    const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
-    setPrefersReducedMotion(mq.matches);
-    const handler = (e) => setPrefersReducedMotion(e.matches);
-    mq.addEventListener?.('change', handler);
-    return () => mq.removeEventListener?.('change', handler);
-  }, []);
+    if (reducedMotion || list.length < 2) return;
 
-  // Schedule auto-scroll resume after inactivity
-  const scheduleResume = useCallback(() => {
-    if (resumeTimeoutRef.current) clearTimeout(resumeTimeoutRef.current);
-    resumeTimeoutRef.current = setTimeout(() => {
-      setIsInteracting(false);
-    }, 3000);
-  }, []);
-
-  // Continuous smooth auto-scrolling
-  useEffect(() => {
-    if (prefersReducedMotion || n < 2) return;
-
-    let animationFrameId;
+    let rafId;
     let lastTime = null;
-    const speed = 36; // 36px per second for comfortable, luxurious boutique viewing
+    const speed = 38; // px/sec smoothly moving right -> left
 
     const step = (time) => {
-      if (!lastTime) lastTime = time;
-      const delta = (time - lastTime) / 1000;
+      if (lastTime == null) lastTime = time;
+      const dt = (time - lastTime) / 1000;
       lastTime = time;
 
       const rail = railRef.current;
-      if (rail && !isInteracting && !isHovered) {
-        const singleSetWidth = setWidthRef.current;
-        rail.scrollLeft += speed * delta;
+      const single = setWidthRef.current;
 
-        // Seamless wrap: when past Set 2, silently subtract singleSetWidth
-        if (singleSetWidth > 0 && rail.scrollLeft >= singleSetWidth * 2) {
-          rail.scrollLeft -= singleSetWidth;
+      if (rail && single > 0 && !isHoveredRef.current && !isInteractingRef.current) {
+        rail.scrollLeft += speed * dt;
+        if (rail.scrollLeft >= single * 2) {
+          rail.scrollLeft -= single;
         }
       }
-
-      animationFrameId = requestAnimationFrame(step);
+      rafId = requestAnimationFrame(step);
     };
 
-    animationFrameId = requestAnimationFrame(step);
-    return () => {
-      cancelAnimationFrame(animationFrameId);
-    };
-  }, [isInteracting, isHovered, prefersReducedMotion, n]);
+    rafId = requestAnimationFrame(step);
+    return () => cancelAnimationFrame(rafId);
+  }, [reducedMotion, list.length]);
 
-  // Handle scroll events (tracks center card and seamless loop wrap)
-  const onScroll = useCallback(() => {
+  const scheduleResume = useCallback(() => {
+    if (resumeTimerRef.current) clearTimeout(resumeTimerRef.current);
+    resumeTimerRef.current = setTimeout(() => {
+      isInteractingRef.current = false;
+    }, 2200);
+  }, []);
+
+  // Keep manual scroll infinitely wrapped
+  const handleScroll = useCallback(() => {
     const rail = railRef.current;
-    if (!rail) return;
-
-    // Silent wrapping check during manual drag or touch swipe
-    const singleSetWidth = setWidthRef.current;
-    if (singleSetWidth > 0) {
-      if (rail.scrollLeft >= singleSetWidth * 2) {
-        rail.scrollLeft -= singleSetWidth;
-      } else if (rail.scrollLeft < singleSetWidth * 0.5) {
-        rail.scrollLeft += singleSetWidth;
-      }
+    const single = setWidthRef.current;
+    if (!rail || single <= 0) return;
+    if (rail.scrollLeft >= single * 2) {
+      rail.scrollLeft -= single;
+    } else if (rail.scrollLeft < single * 0.25) {
+      rail.scrollLeft += single;
     }
+  }, []);
 
-    if (ticking.current) return;
-    ticking.current = true;
-    requestAnimationFrame(() => {
-      ticking.current = false;
-      const mid = rail.scrollLeft + rail.clientWidth / 2;
-      let bestOriginal = 0;
-      let bestDist = Infinity;
-
-      itemRefs.current.forEach((el, idx) => {
-        if (!el) return;
-        const dist = Math.abs(el.offsetLeft + el.offsetWidth / 2 - mid);
-        if (dist < bestDist) {
-          bestDist = dist;
-          bestOriginal = idx % n;
-        }
-      });
-
-      setActive(bestOriginal);
-    });
-  }, [n]);
-
-  // Manual Desktop Mouse Drag Handlers
+  // Mouse drag handlers
   const handleMouseDown = (e) => {
     if (e.button !== 0) return;
     const rail = railRef.current;
     if (!rail) return;
-    isMouseDownRef.current = true;
+    isDraggingRef.current = true;
+    isInteractingRef.current = true;
     hasMovedRef.current = false;
     dragStartXRef.current = e.pageX;
-    dragStartScrollLeftRef.current = rail.scrollLeft;
-    setIsInteracting(true);
+    dragStartScrollRef.current = rail.scrollLeft;
   };
 
   const handleMouseMove = (e) => {
-    if (!isMouseDownRef.current) return;
+    if (!isDraggingRef.current) return;
     const rail = railRef.current;
     if (!rail) return;
     const dx = e.pageX - dragStartXRef.current;
-    if (Math.abs(dx) > 5) {
-      hasMovedRef.current = true;
-    }
-    rail.scrollLeft = dragStartScrollLeftRef.current - dx;
+    if (Math.abs(dx) > 5) hasMovedRef.current = true;
+    rail.scrollLeft = dragStartScrollRef.current - dx;
   };
 
   const handleMouseUp = () => {
-    if (!isMouseDownRef.current) return;
-    isMouseDownRef.current = false;
+    if (!isDraggingRef.current) return;
+    isDraggingRef.current = false;
     setTimeout(() => {
       hasMovedRef.current = false;
     }, 120);
     scheduleResume();
   };
 
-  // Mobile Touch Handlers
-  const handleTouchStart = (e) => {
-    setIsInteracting(true);
+  const handleTouchStart = () => {
+    isInteractingRef.current = true;
     hasMovedRef.current = false;
-    dragStartXRef.current = e.touches[0].clientX;
   };
 
-  const handleTouchMove = (e) => {
-    if (Math.abs(e.touches[0].clientX - dragStartXRef.current) > 6) {
-      hasMovedRef.current = true;
-    }
+  const handleTouchMove = () => {
+    hasMovedRef.current = true;
   };
 
   const handleTouchEnd = () => {
@@ -247,234 +186,104 @@ export default function CategoryShowcase({ categories = [] }) {
     scheduleResume();
   };
 
-  // Prevent link navigation if the user was dragging/swiping
-  const handleCardClick = (e) => {
+  const handleClick = (e) => {
     if (hasMovedRef.current) {
       e.preventDefault();
       e.stopPropagation();
     }
   };
 
-  // Navigation Arrows
-  const handleNext = () => {
-    const rail = railRef.current;
-    if (!rail) return;
-    setIsInteracting(true);
-    const cardWidth = itemRefs.current[0]?.offsetWidth || 220;
-    const gap = 24;
-    rail.scrollBy({ left: cardWidth + gap, behavior: 'smooth' });
-    scheduleResume();
-  };
-
-  const handlePrev = () => {
-    const rail = railRef.current;
-    if (!rail) return;
-    setIsInteracting(true);
-    const cardWidth = itemRefs.current[0]?.offsetWidth || 220;
-    const gap = 24;
-    rail.scrollBy({ left: -(cardWidth + gap), behavior: 'smooth' });
-    scheduleResume();
-  };
-
-  // Pagination Dot Click
-  const goTo = (i) => {
-    setActive(i);
-    setIsInteracting(true);
-    const rail = railRef.current;
-    const targetEl = itemRefs.current[n + i];
-    if (targetEl && rail) {
-      const targetLeft = targetEl.offsetLeft - (rail.clientWidth - targetEl.offsetWidth) / 2;
-      rail.scrollTo({ left: targetLeft, behavior: 'smooth' });
-    }
-    scheduleResume();
-  };
-
   return (
     <section
-      className="relative overflow-hidden pt-8 sm:pt-16 pb-28 sm:pb-36 bg-gradient-to-b from-[#FFE9EC] via-[#FFF1F1] to-[#FFF4F3]"
-      aria-labelledby="shop-by-category"
+      className="relative overflow-hidden py-10 sm:py-16 bg-[#F5ECF5]"
+      aria-labelledby="browse-categories-heading"
     >
-      <BlossomBranch className="w-[120px] sm:w-[300px] lg:w-[400px] opacity-95 pointer-events-none" />
-      <BlossomBranch flip className="w-[120px] sm:w-[300px] lg:w-[400px] opacity-95 pointer-events-none" />
-      <FallingPetals count={8} />
+      <BotanicalSprig className="hidden md:block absolute top-12 -left-8 w-36 opacity-50" />
+      <BotanicalSprig flip className="hidden md:block absolute -top-2 -right-6 w-40 opacity-50" />
 
-      {/* Header */}
-      <div className="relative z-10 text-center px-4">
-        <h2
-          id="shop-by-category"
-          className="font-display font-bold text-[30px] sm:text-5xl lg:text-[56px] leading-[1.05] text-[#12233F]"
-        >
-          Shop by <span className="text-[#B02F5E]">Category</span>
-        </h2>
-        <LotusDivider className="mt-1 sm:mt-3" />
-        <p className="mt-1 sm:mt-3 font-display text-[14px] sm:text-xl text-[#12233F]/85">
-          Discover your style from our exclusive collections
+      {/* Section Header */}
+      <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center mb-7 sm:mb-10">
+        <p className="font-script text-2xl sm:text-[28px] text-[#B86F66] leading-none mb-0.5">
+          Browse Our
         </p>
+        <h2
+          id="browse-categories-heading"
+          className="font-display font-semibold text-3xl sm:text-5xl text-[#3A2A24] tracking-tight"
+        >
+          Categories
+        </h2>
+        <StitchPath variant="heart" className="w-56 sm:w-72 h-8 mx-auto mt-1 opacity-75" />
       </div>
 
-      {/* Clothesline Carousel Section */}
-      <div className="relative z-10 mt-2 sm:mt-12 group/carousel">
-        {/* Left Navigation Arrow */}
-        <button
-          type="button"
-          onClick={handlePrev}
-          aria-label="Previous category"
-          className="hidden md:flex absolute left-2 lg:left-6 top-[40%] -translate-y-1/2 z-40 w-11 h-11 lg:w-12 lg:h-12 rounded-full bg-white/95 hover:bg-white text-[#12233F] hover:text-[#B02F5E] shadow-[0_8px_24px_rgba(107,24,56,0.22)] border border-[#EBD8D5] items-center justify-center transition-all hover:scale-110 active:scale-95 cursor-pointer backdrop-blur-xs select-none"
-        >
-          <ChevronLeft size={24} strokeWidth={2.2} />
-        </button>
-
-        {/* Right Navigation Arrow */}
-        <button
-          type="button"
-          onClick={handleNext}
-          aria-label="Next category"
-          className="hidden md:flex absolute right-2 lg:right-6 top-[40%] -translate-y-1/2 z-40 w-11 h-11 lg:w-12 lg:h-12 rounded-full bg-white/95 hover:bg-white text-[#12233F] hover:text-[#B02F5E] shadow-[0_8px_24px_rgba(107,24,56,0.22)] border border-[#EBD8D5] items-center justify-center transition-all hover:scale-110 active:scale-95 cursor-pointer backdrop-blur-xs select-none"
-        >
-          <ChevronRight size={24} strokeWidth={2.2} />
-        </button>
-
-        {/* Scrolling Rail */}
+      {/* Single-Row Auto-Scrolling Category Rail (All Uniform Shapes) */}
+      <div
+        ref={railRef}
+        onScroll={handleScroll}
+        onMouseEnter={() => {
+          isHoveredRef.current = true;
+        }}
+        onMouseLeave={() => {
+          isHoveredRef.current = false;
+          handleMouseUp();
+        }}
+        onMouseDown={handleMouseDown}
+        onMouseMove={handleMouseMove}
+        onMouseUp={handleMouseUp}
+        onTouchStart={handleTouchStart}
+        onTouchMove={handleTouchMove}
+        onTouchEnd={handleTouchEnd}
+        className="relative z-10 no-scrollbar overflow-x-auto select-none cursor-grab active:cursor-grabbing py-2"
+        style={{ WebkitOverflowScrolling: 'touch' }}
+      >
         <div
-          ref={railRef}
-          onScroll={onScroll}
-          onMouseEnter={() => setIsHovered(true)}
-          onMouseLeave={() => {
-            setIsHovered(false);
-            handleMouseUp();
-          }}
-          onMouseDown={handleMouseDown}
-          onMouseMove={handleMouseMove}
-          onMouseUp={handleMouseUp}
-          onTouchStart={handleTouchStart}
-          onTouchMove={handleTouchMove}
-          onTouchEnd={handleTouchEnd}
-          className="no-scrollbar overflow-x-auto select-none pb-12 sm:pb-16 pt-3 sm:pt-6 -mb-4 sm:-mb-6 cursor-grab active:cursor-grabbing"
-          style={{ WebkitOverflowScrolling: 'touch' }}
+          ref={trackRef}
+          className="flex flex-nowrap items-stretch gap-4 sm:gap-6 w-max px-4 sm:px-8"
         >
-          <div className="flex items-start w-max px-6 sm:px-12">
-            <ul className="relative flex items-start gap-4 sm:gap-6 lg:gap-6 w-max">
-              {/* Continuous Clothesline Rope */}
-              <div
-                className="absolute left-0 right-0 top-[18px] sm:top-[22px] h-[5px] pointer-events-none z-10"
-                style={{
-                  background: 'repeating-linear-gradient(105deg, #B98A52 0 6px, #E6C48E 6px 11px, #9E6F33 11px 13px)',
-                  boxShadow: '0 2px 4px rgba(139,94,26,0.3)',
-                }}
-                aria-hidden="true"
-              />
+          {loopList.map((c) => (
+            <Link
+              key={c.uniqueKey}
+              href={c.href}
+              onClick={handleClick}
+              draggable={false}
+              className="group shrink-0 w-[138px] sm:w-[178px] lg:w-[205px] flex flex-col items-center text-center focus:outline-none"
+            >
+              {/* Uniform Rounded Arch Card Shape for ALL categories */}
+              <div className="relative w-full aspect-square rounded-[26px] overflow-hidden bg-[#ECE0EC] border-2 border-[#FCF9FC] shadow-[0_12px_26px_-16px_rgba(70,41,35,0.28)] ring-1 ring-[#E3D4D9] transition-all duration-400 group-hover:-translate-y-1.5 group-hover:ring-[#B86F66]">
+                {c.remote ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img
+                    src={c.image}
+                    alt={c.name}
+                    loading="lazy"
+                    draggable={false}
+                    className="w-full h-full object-cover object-center transition-transform duration-700 group-hover:scale-105 pointer-events-none"
+                  />
+                ) : (
+                  <Image
+                    src={c.image}
+                    alt={c.name}
+                    fill
+                    draggable={false}
+                    sizes="(max-width: 640px) 138px, (max-width: 1024px) 178px, 205px"
+                    className="object-cover object-center transition-transform duration-700 group-hover:scale-105 pointer-events-none"
+                  />
+                )}
+              </div>
 
-              {displayList.map((c, i) => {
-                const tilt = TILTS[c.originalIndex % TILTS.length];
-                const isActive = c.originalIndex === active;
-
-                return (
-                  <li
-                    key={c.uniqueKey}
-                    ref={(el) => (itemRefs.current[i] = el)}
-                    className={`shrink-0 relative ${isActive ? 'z-20' : 'z-10'}`}
-                    onMouseEnter={() => setActive(c.originalIndex)}
-                  >
-                    <div
-                      className="origin-top animate-sway transition-transform duration-500"
-                      style={{
-                        '--tilt': `${isActive ? 0 : tilt}deg`,
-                        animationDelay: `${(c.originalIndex % 5) * -0.9}s`,
-                        animationDuration: `${5.2 + (c.originalIndex % 3)}s`,
-                      }}
-                    >
-                      <Link
-                        href={`/category/${c.slug}`}
-                        onClick={handleCardClick}
-                        aria-label={`Shop ${c.name}`}
-                        className={`group relative block w-[190px] sm:w-[220px] lg:w-[220px] xl:w-[230px] rounded-[10px] bg-white p-2.5 pb-0 transition-all duration-500 ease-out select-none ${
-                          isActive
-                            ? 'scale-[1.08] lg:scale-[1.12] -translate-y-1 shadow-[0_0_0_2px_rgba(246,213,115,.9),0_26px_50px_-14px_rgba(176,47,94,.55)]'
-                            : 'shadow-[0_14px_30px_-14px_rgba(107,24,56,.4)] hover:-translate-y-1'
-                        }`}
-                      >
-                        {/* Clothespin */}
-                        <span
-                          className="absolute -top-[18px] sm:-top-[22px] left-1/2 -translate-x-1/2 z-30 w-[16px] h-[40px] rounded-[3px] bg-gradient-to-b from-[#F0C777] to-[#C38A33] shadow-md pointer-events-none"
-                          aria-hidden="true"
-                        >
-                          <span className="absolute inset-x-0 top-[17px] h-[2px] bg-[#8B5E1A]/60" />
-                        </span>
-
-                        {/* Image Container */}
-                        <div className="relative aspect-[4/4.3] overflow-hidden rounded-[4px] bg-[#FCE4E8] pointer-events-none">
-                          {c.remote ? (
-                            // eslint-disable-next-line @next/next/no-img-element
-                            <img
-                              src={c.image}
-                              alt={`${c.name} collection`}
-                              loading="lazy"
-                              className="w-full h-full object-cover object-top transition-transform duration-700 group-hover:scale-105 pointer-events-none"
-                            />
-                          ) : (
-                            <Image
-                              src={c.image}
-                              alt={`${c.name} collection`}
-                              fill
-                              sizes="(max-width:640px) 190px, 220px"
-                              className="object-cover object-top transition-transform duration-700 group-hover:scale-105 pointer-events-none"
-                            />
-                          )}
-                          {isActive && <span className="shine-sweep absolute inset-0 overflow-hidden" aria-hidden="true" />}
-                        </div>
-
-                        {/* Label Bar */}
-                        <div
-                          className={`flex items-center justify-center gap-2 h-[52px] -mx-2.5 rounded-b-[10px] transition-colors duration-500 ${
-                            isActive ? 'bg-[#12233F] text-white' : 'bg-white text-[#12233F]'
-                          }`}
-                        >
-                          <c.Icon size={20} strokeWidth={1.5} className={isActive ? 'text-[#F6D573]' : 'text-[#B02F5E]'} />
-                          <span className="font-display font-bold text-[17px] sm:text-lg">{c.name}</span>
-                          <ArrowRight
-                            size={18}
-                            className={`transition-all duration-300 ${isActive ? 'opacity-100 translate-x-0' : 'opacity-0 -translate-x-2 w-0'}`}
-                          />
-                        </div>
-                      </Link>
-                    </div>
-                  </li>
-                );
-              })}
-            </ul>
-          </div>
-        </div>
-
-        {/* Pagination Dots */}
-        <div className="flex items-center justify-center gap-2 -mt-1" role="tablist" aria-label="Featured category">
-          {list.map((c, i) => (
-            <button
-              key={c.id}
-              type="button"
-              role="tab"
-              aria-selected={i === active}
-              aria-label={c.name}
-              onClick={() => goTo(i)}
-              className={`h-2.5 rounded-full transition-all duration-300 cursor-pointer ${
-                i === active ? 'w-6 bg-[#12233F]' : 'w-2.5 bg-[#F4A7BA]/70 hover:bg-[#F4A7BA]'
-              }`}
-            />
+              {/* Label Pill */}
+              <div className="mt-2.5 px-3 py-1 rounded-full bg-[#FCF9FC] border border-[#E3D4D9] shadow-soft inline-flex items-center gap-1 max-w-full transition-colors group-hover:border-[#B86F66] group-hover:bg-[#ECE0EC]">
+                <span className="font-display font-semibold text-xs sm:text-[14px] text-[#3A2A24] truncate leading-tight">
+                  {c.name}
+                </span>
+                <ArrowUpRight
+                  size={13}
+                  className="text-[#B86F66] transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 shrink-0"
+                />
+              </div>
+            </Link>
           ))}
         </div>
-
-        {/* Explore Button */}
-        <div className="mt-8 flex justify-center px-4">
-          <Link
-            href="/products"
-            className="group relative inline-flex items-center gap-2.5 rounded-full bg-[#12233F] px-8 sm:px-10 py-3.5 text-white font-display font-semibold text-base sm:text-lg ring-2 ring-[#F4A7BA]/70 ring-offset-2 ring-offset-[#FFF1F1] shadow-[0_14px_30px_-12px_rgba(18,35,63,.7)] hover:bg-[#6B1838] transition-colors animate-pulse-ring"
-          >
-            Explore All Categories
-            <ArrowRight size={18} className="transition-transform group-hover:translate-x-1" />
-          </Link>
-        </div>
       </div>
-
-      <SilkWaves />
     </section>
   );
 }

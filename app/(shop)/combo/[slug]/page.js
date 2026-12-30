@@ -7,14 +7,14 @@ import ColorPackSelector from '@/components/ColorPackSelector';
 import ComboImageGallery from '@/components/ComboImageGallery';
 import { Package, Tag, CheckCircle2, RotateCcw, Shield } from 'lucide-react';
 
-// JAI WOMENS WORLD Brand Palette
+// STITCH & FOLD Brand Palette
 const INK = '#171717';
-const INK_SOFT = '#7B5D69';
-const PEACH = '#D9A441';
-const PEACH_LIGHT = '#FCE4E8';
-const LINE = '#F5D5DB';
-const PAPER = '#FFF4F3';
-const SAGE = '#12233F';
+const INK_SOFT = '#76605F';
+const PEACH = '#B58A63';
+const PEACH_LIGHT = '#ECE0EC';
+const LINE = '#E3D4D9';
+const PAPER = '#F5ECF5';
+const SAGE = '#3A2A24';
 const FONT_SERIF = "var(--font-display), 'Cormorant Garamond', Georgia, serif";
 
 export default async function ComboPage({ params }) {

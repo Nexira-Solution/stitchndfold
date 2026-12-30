@@ -54,14 +54,38 @@ const LiveStreamsSchema = new mongoose.Schema(
   { _id: false }
 );
 
+// One editable footer navigation link managed in /admin/settings.
+const FooterLinkSchema = new mongoose.Schema(
+  {
+    label: { type: String, required: true, trim: true },
+    href: { type: String, required: true, trim: true }
+  },
+  { _id: false }
+);
+
 const SettingsSchema = new mongoose.Schema(
   {
     key: { type: String, required: true, unique: true },
     storeName: { type: String },
+    tagline: { type: String },
     logo: { type: String },
+    email: { type: String },
+    phone: { type: String },
     whatsapp: { type: String },
     instagram: { type: String },
     address: { type: String },
+
+    // Editable footer content & links (managed from /admin/settings)
+    footerDescription: { type: String },
+    footerCategoriesTitle: { type: String, default: 'Shop' },
+    footerExploreTitle: { type: String, default: 'Explore' },
+    footerSupportTitle: { type: String, default: 'Customer Care' },
+    footerContactTitle: { type: String, default: 'Visit & Contact' },
+    footerExploreLinks: { type: [FooterLinkSchema], default: [] },
+    footerSupportLinks: { type: [FooterLinkSchema], default: [] },
+    footerCopyright: { type: String },
+    footerCreditText: { type: String },
+    footerCreditUrl: { type: String },
 
     // Weight-based shipping. See lib/shipping.js, the only place this is calculated.
     // `shippingFee` is legacy and no longer read by the shipping calculator.
@@ -95,5 +119,9 @@ const SettingsSchema = new mongoose.Schema(
   },
   { timestamps: true }
 );
+
+if (process.env.NODE_ENV !== 'production' && mongoose.models.Settings) {
+  delete mongoose.models.Settings;
+}
 
 export default mongoose.models.Settings || mongoose.model('Settings', SettingsSchema);

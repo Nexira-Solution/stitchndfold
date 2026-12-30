@@ -82,7 +82,7 @@ export default function CustomDropdown({
   return (
     <div ref={containerRef} className={`relative w-full ${className}`}>
       {label && (
-        <label className="block text-[10.5px] uppercase tracking-wider font-semibold text-[#7B5D69] mb-1.5">
+        <label className="block text-[10.5px] uppercase tracking-wider font-semibold text-[#76605F] mb-1.5">
           {label}
         </label>
       )}
@@ -98,8 +98,8 @@ export default function CustomDropdown({
         onKeyDown={handleKeyDown}
         className={`w-full min-h-[44px] px-3.5 py-2.5 rounded-lg border text-left flex items-center justify-between gap-2 text-xs font-medium transition-all select-none ${
           isOpen
-            ? 'bg-white border-[#B02F5E] ring-2 ring-[#B02F5E]/15 text-[#12233F] shadow-sm'
-            : 'bg-[#FFF4F3]/60 hover:bg-[#FFF4F3] border-[#F5D5DB] text-[#12233F]'
+            ? 'bg-white border-[#B86F66] ring-2 ring-[#B86F66]/15 text-[#3A2A24] shadow-sm'
+            : 'bg-[#F5ECF5]/60 hover:bg-[#F5ECF5] border-[#E3D4D9] text-[#3A2A24]'
         }`}
       >
         <span className="truncate pr-1">
@@ -108,8 +108,8 @@ export default function CustomDropdown({
         <ChevronDown
           size={15}
           strokeWidth={2}
-          className={`shrink-0 text-[#7B5D69] transition-transform duration-200 ${
-            isOpen ? 'rotate-180 text-[#B02F5E]' : ''
+          className={`shrink-0 text-[#76605F] transition-transform duration-200 ${
+            isOpen ? 'rotate-180 text-[#B86F66]' : ''
           }`}
         />
       </button>
@@ -119,7 +119,7 @@ export default function CustomDropdown({
         <ul
           id={listboxId}
           role="listbox"
-          className="absolute left-0 right-0 top-full mt-1.5 w-full max-h-60 overflow-y-auto rounded-xl bg-white border border-[#F5D5DB] shadow-xl z-50 py-1.5 text-xs text-[#12233F] animate-fade-in focus:outline-none"
+          className="absolute left-0 right-0 top-full mt-1.5 w-full max-h-60 overflow-y-auto rounded-xl bg-white border border-[#E3D4D9] shadow-xl z-50 py-1.5 text-xs text-[#3A2A24] animate-fade-in focus:outline-none"
         >
           {options.map((opt, idx) => {
             const isSelected = String(opt.value) === String(value);
@@ -134,15 +134,15 @@ export default function CustomDropdown({
                 onMouseEnter={() => setHighlightedIndex(idx)}
                 className={`min-h-[40px] px-3.5 py-2.5 cursor-pointer flex items-center justify-between gap-2 transition-colors ${
                   isSelected
-                    ? 'bg-[#FFF4F3] text-[#B02F5E] font-semibold'
+                    ? 'bg-[#F5ECF5] text-[#B86F66] font-semibold'
                     : isHighlighted
-                    ? 'bg-[#FCE4E8]/50 text-[#12233F]'
-                    : 'text-[#12233F] hover:bg-[#FFF4F3]'
+                    ? 'bg-[#ECE0EC]/50 text-[#3A2A24]'
+                    : 'text-[#3A2A24] hover:bg-[#F5ECF5]'
                 }`}
               >
                 <span className="truncate">{opt.label || opt.name}</span>
                 {isSelected && (
-                  <Check size={14} strokeWidth={2.5} className="shrink-0 text-[#B02F5E]" />
+                  <Check size={14} strokeWidth={2.5} className="shrink-0 text-[#B86F66]" />
                 )}
               </li>
             );

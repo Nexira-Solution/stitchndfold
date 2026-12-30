@@ -1,33 +1,30 @@
 'use client';
 
 import { useState, useEffect, useCallback, useMemo } from 'react';
+import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import Script from 'next/script';
 import toast from 'react-hot-toast';
+import { ShieldCheck, Truck, Tag, Lock } from 'lucide-react';
 import { useCart, cartKey } from '@/components/CartContext';
+import { BotanicalSprig } from '@/components/Decor';
 import { formatINR } from '@/lib/utils';
 import { INDIAN_STATES } from '@/lib/indianStates';
 
-// JAI WOMENS WORLD Brand Palette
-const INK = '#171717';
-const INK_SOFT = '#7B5D69';
-const TEAL = '#12233F';          // Deep Navy primary
-const ROSE = '#B02F5E';          // Muted Rose
-const WASH = '#FCE4E8';
-const LINE = '#F5D5DB';
-const PAPER = '#FFF4F3';
-const RUST = '#C2384F';          // warning/error
-const RUST_WASH = '#FBEAE6';
-const TEAL_DISABLED = '#8F9CA8'; // muted navy for disabled submit
-const FONT_SERIF = "var(--font-display), 'Cormorant Garamond', Georgia, serif";
+const INK = '#3A2A24';
+const INK_SOFT = '#76605F';
+const ACCENT = '#B86F66';
+const OLIVE = '#7D8669';
+const WASH = '#ECE0EC';
+const LINE = '#E3D4D9';
+const SURFACE = '#FCF9FC';
+const RUST = '#9A564E';
+const RUST_WASH = '#F9E6E4';
 
 const inputClass =
-  'w-full text-sm outline-none transition-colors px-3.5 py-2.5';
-const inputStyle = { border: `1px solid ${LINE}`, borderRadius: '3px', color: INK, background: PAPER };
+  'w-full text-sm outline-none transition-all px-4 py-2.5 rounded-xl border bg-[#F5ECF5] text-[#3A2A24] placeholder:text-[#76605F]/65 focus:border-[#B86F66] focus:bg-white';
 
-const sectionHeadClass = 'text-[11px] font-medium uppercase tracking-[0.18em] mb-4';
-
-// ---------- Validation ----------
+// ---------- Validation (100% preserved) ----------
 function getValidators(isInternational) {
   return {
     name: (v) => {
@@ -51,7 +48,7 @@ function getValidators(isInternational) {
       return '';
     },
     email: (v) => {
-      if (!v || !v.trim()) return ''; // optional
+      if (!v || !v.trim()) return '';
       return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v.trim()) ? '' : 'Enter a valid email address';
     },
     line1: (v) => {
@@ -84,7 +81,6 @@ function getValidators(isInternational) {
   };
 }
 
-// Strips invalid characters depending on domestic vs international
 function cleanPhone(raw, isInternational) {
   if (isInternational) {
     return raw.replace(/[^\d+ -]/g, '').slice(0, 18);
@@ -95,9 +91,14 @@ function cleanPhone(raw, isInternational) {
   return d.slice(0, 10);
 }
 
-function SSRKInput({ placeholder, type = 'text', value, onChange, onBlur, autoComplete, inputMode, maxLength, error }) {
+function BoutiqueInput({ label, placeholder, type = 'text', value, onChange, onBlur, autoComplete, inputMode, maxLength, error }) {
   return (
     <div>
+      {label && (
+        <label className="text-[11px] font-medium uppercase tracking-wider block mb-1.5 text-[#76605F]">
+          {label}
+        </label>
+      )}
       <input
         type={type}
         placeholder={placeholder}
@@ -109,21 +110,21 @@ function SSRKInput({ placeholder, type = 'text', value, onChange, onBlur, autoCo
         onBlur={onBlur}
         aria-invalid={Boolean(error)}
         className={inputClass}
-        style={{ ...inputStyle, borderColor: error ? RUST : LINE }}
+        style={{ borderColor: error ? RUST : LINE }}
       />
-      {error && <p className="text-[11px] mt-1" style={{ color: RUST }}>{error}</p>}
+      {error && <p className="text-[11px] mt-1 pl-1" style={{ color: RUST }}>{error}</p>}
     </div>
   );
 }
 
 export default function CheckoutPage() {
-  const { items, subtotal, totalPieces, clearCart, updateQty, removeItem, setItemStock } = useCart();
+  const { items, subtotal, clearCart, updateQty, removeItem, setItemStock } = useCart();
   const router = useRouter();
   const [settings, setSettings] = useState(null);
   const [form, setForm] = useState({
     name: '', phone: '', email: '',
     line1: '', line2: '', city: '', state: '', pincode: '', landmark: '',
-    country: 'India'
+    country: 'India',
   });
   const [touched, setTouched] = useState({});
 
@@ -146,14 +147,11 @@ export default function CheckoutPage() {
       .map((r) => r.country);
   }, [settings]);
 
-  // Coupon: `coupon` is what the user types, `appliedCoupon` is only set
-  // after the server confirms the code is valid.
   const [coupon, setCoupon] = useState('');
   const [appliedCoupon, setAppliedCoupon] = useState('');
   const [applyingCoupon, setApplyingCoupon] = useState(false);
   const [discount, setDiscount] = useState(0);
 
-  // Wholesale discounts
   const [wholesaleDiscount, setWholesaleDiscount] = useState(0);
   const [wholesaleTier, setWholesaleTier] = useState(null);
   const [nextWholesaleTier, setNextWholesaleTier] = useState(null);
@@ -172,14 +170,9 @@ export default function CheckoutPage() {
 
   const isInternationalPaymentAllowed = Boolean(settings?.internationalPaymentEnabled);
 
-  // Switch paymentMethod automatically when switching domestic vs international
   useEffect(() => {
     if (isInternational) {
-      if (isInternationalPaymentAllowed) {
-        setPaymentMethod('international');
-      } else {
-        setPaymentMethod('');
-      }
+      setPaymentMethod(isInternationalPaymentAllowed ? 'international' : '');
     } else {
       setPaymentMethod('razorpay');
     }
@@ -187,9 +180,8 @@ export default function CheckoutPage() {
 
   const totalDiscount = discount + wholesaleDiscount;
   const discountedSubtotal = Math.max(0, subtotal - totalDiscount);
-  const total = serverTotal !== null ? serverTotal : (shipping !== null ? Math.round(discountedSubtotal + shipping) : null);
+  const total = serverTotal !== null ? serverTotal : shipping !== null ? Math.round(discountedSubtotal + shipping) : null;
 
-  // Validation state
   const errors = useMemo(() => {
     const vMap = getValidators(isInternational);
     const e = {};
@@ -198,11 +190,9 @@ export default function CheckoutPage() {
   }, [form, isInternational]);
 
   const isFormValid = Object.values(errors).every((m) => !m);
-
   const touch = (field) => setTouched((t) => ({ ...t, [field]: true }));
   const err = (field) => (touched[field] ? errors[field] : '');
 
-  // Lines sent to the quote & order API
   const orderItemsPayload = useMemo(
     () =>
       items.map((i) => ({
@@ -231,8 +221,8 @@ export default function CheckoutPage() {
           items: orderItemsPayload,
           couponCode: appliedCoupon,
           state: form.state,
-          country: form.country || 'India'
-        })
+          country: form.country || 'India',
+        }),
       });
       const data = await res.json();
       if (res.ok) {
@@ -274,7 +264,7 @@ export default function CheckoutPage() {
       const res = await fetch('/api/coupons/validate', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ code, subtotal })
+        body: JSON.stringify({ code, subtotal }),
       });
       const data = await res.json();
       if (data.valid) {
@@ -300,8 +290,6 @@ export default function CheckoutPage() {
     setCoupon('');
   }
 
-  // If the cart changes after a coupon is applied, re-check it so the
-  // discount never goes stale (min order value, percent amount, etc.).
   useEffect(() => {
     if (appliedCoupon) applyCoupon(appliedCoupon);
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -387,7 +375,6 @@ export default function CheckoutPage() {
       return;
     }
 
-    // Send trimmed values to the server
     const cleanForm = {
       ...form,
       name: form.name.trim(),
@@ -398,7 +385,7 @@ export default function CheckoutPage() {
       state: form.state.trim(),
       pincode: form.pincode.trim(),
       landmark: form.landmark.trim(),
-      country: form.country.trim() || 'India'
+      country: form.country.trim() || 'India',
     };
 
     const activePaymentMethod = isInternational ? 'international' : 'razorpay';
@@ -415,8 +402,8 @@ export default function CheckoutPage() {
             couponCode: appliedCoupon,
             expectedTotal: total,
             paymentMethod: activePaymentMethod,
-            country: cleanForm.country
-          })
+            country: cleanForm.country,
+          }),
         });
         const orderData = await orderRes.json();
         if (!orderRes.ok) {
@@ -430,10 +417,10 @@ export default function CheckoutPage() {
           key: orderData.keyId,
           amount: orderData.order.amount,
           currency: 'INR',
-          name: 'Jai Womens World',
+          name: 'Stitch & Fold',
           order_id: orderData.order.id,
           prefill: { name: cleanForm.name, contact: cleanForm.phone, email: cleanForm.email },
-          theme: { color: '#12233F' },
+          theme: { color: '#B86F66' },
           handler: async function (response) {
             const finalRes = await fetch('/api/orders', {
               method: 'POST',
@@ -446,8 +433,8 @@ export default function CheckoutPage() {
                 paymentMethod: activePaymentMethod,
                 razorpayOrderId: response.razorpay_order_id,
                 razorpayPaymentId: response.razorpay_payment_id,
-                razorpaySignature: response.razorpay_signature
-              })
+                razorpaySignature: response.razorpay_signature,
+              }),
             });
             const finalData = await finalRes.json();
             if (finalRes.ok) {
@@ -463,7 +450,7 @@ export default function CheckoutPage() {
             }
             setSubmitting(false);
           },
-          modal: { ondismiss: () => setSubmitting(false) }
+          modal: { ondismiss: () => setSubmitting(false) },
         });
         rzp.open();
       } else {
@@ -475,8 +462,8 @@ export default function CheckoutPage() {
             customer: { name: cleanForm.name, phone: cleanForm.phone, email: cleanForm.email },
             shippingAddress: cleanForm,
             couponCode: appliedCoupon,
-            paymentMethod: 'cod'
-          })
+            paymentMethod: 'cod',
+          }),
         });
         const data = await res.json();
         if (res.ok) { clearCart(); router.push(`/order-success/${data.order._id}`); }
@@ -496,7 +483,6 @@ export default function CheckoutPage() {
     (!isInternational && paymentMethod !== 'razorpay') ||
     (isInternational && paymentMethod !== 'international');
 
-  // Free shipping banner
   const amountToFreeShipping =
     freeShippingAbove !== null && freeShippingAbove > 0
       ? freeShippingAbove - discountedSubtotal
@@ -507,413 +493,437 @@ export default function CheckoutPage() {
   const applyDisabled = applyingCoupon || !coupon.trim();
 
   return (
-    <div className="max-w-4xl mx-auto px-5 sm:px-8 py-8 sm:py-14" style={{ background: PAPER }}>
+    <div className="relative overflow-hidden bg-[#F5ECF5] paper-texture min-h-screen py-8 sm:py-14">
       <Script src="https://checkout.razorpay.com/v1/checkout.js" strategy="afterInteractive" />
+      <BotanicalSprig flip className="hidden sm:block absolute -top-2 -right-8 w-44 opacity-55 pointer-events-none" />
 
-      <h1 className="text-[24px] sm:text-[28px] mb-7" style={{ fontFamily: FONT_SERIF, color: TEAL }}>
-        Checkout
-      </h1>
+      <div className="relative z-10 max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+        {/* Breadcrumb */}
+        <nav className="flex items-center gap-2 text-xs text-[#76605F] mb-4" aria-label="Breadcrumb">
+          <Link href="/" className="hover:text-[#9A564E] transition-colors">Home</Link>
+          <span className="text-[#B86F66]">&gt;</span>
+          <Link href="/cart" className="hover:text-[#9A564E] transition-colors">Shopping Bag</Link>
+          <span className="text-[#B86F66]">&gt;</span>
+          <span className="text-[#3A2A24] font-medium">Checkout</span>
+        </nav>
 
-      {nextWholesaleTier && piecesNeededForNextTier > 0 && (
-        <div
-          className="text-xs py-2.5 px-4 mb-4"
-          style={{ background: WASH, color: INK_SOFT, borderRadius: '3px' }}
-        >
-          Wholesale Offer: Add <strong style={{ color: TEAL }}>{piecesNeededForNextTier} more piece{piecesNeededForNextTier > 1 ? 's' : ''}</strong> to unlock <strong style={{ color: TEAL }}>{nextWholesaleTier.description}</strong>!
+        {/* Header */}
+        <div className="mb-7 border-b border-dashed border-[#E3D4D9] pb-4 flex items-end justify-between gap-4">
+          <div>
+            <p className="font-script text-2xl text-[#B86F66] leading-none mb-0.5">
+              Almost Yours
+            </p>
+            <h1 className="font-display text-3xl sm:text-4xl font-semibold text-[#3A2A24] leading-tight">
+              Checkout
+            </h1>
+          </div>
+          <span className="hidden sm:inline-flex items-center gap-1.5 text-xs text-[#7D8669] font-medium bg-[#E6E9DF] px-3 py-1.5 rounded-full border border-[#7D8669]/25">
+            <Lock size={12} />
+            Secure Checkout
+          </span>
         </div>
-      )}
 
-      {showFreeShippingBanner && (
-        <div
-          className="text-xs py-2.5 px-4 mb-6"
-          style={{ background: WASH, color: INK_SOFT, borderRadius: '3px' }}
-        >
-          Add <strong style={{ color: TEAL }}>{formatINR(amountToFreeShipping)}</strong> more to get{' '}
-          <strong style={{ color: TEAL }}>free shipping</strong>
-        </div>
-      )}
+        {/* Status Banners */}
+        {nextWholesaleTier && piecesNeededForNextTier > 0 && (
+          <div className="text-xs sm:text-[13px] py-3 px-4 mb-4 rounded-2xl bg-[#ECE0EC] border border-dashed border-[#D59E96] text-[#3A2A24]">
+            Wholesale Offer: Add{' '}
+            <strong className="text-[#9A564E]">{piecesNeededForNextTier} more piece{piecesNeededForNextTier > 1 ? 's' : ''}</strong>{' '}
+            to unlock <strong className="text-[#9A564E]">{nextWholesaleTier.description}</strong>!
+          </div>
+        )}
 
-      {!deliverable && (
-        <div
-          className="text-xs py-2.5 px-4 mb-6"
-          style={{ background: RUST_WASH, color: RUST, borderRadius: '3px' }}
-        >
-          {shippingError || `Sorry, we don't deliver to ${isInternational ? form.country : form.state} yet. Please choose another destination.`}
-        </div>
-      )}
+        {showFreeShippingBanner && (
+          <div className="text-xs sm:text-[13px] py-3 px-4 mb-4 rounded-2xl bg-[#E6E9DF]/70 border border-dashed border-[#7D8669]/40 text-[#3A2A24]">
+            Add <strong className="text-[#5F684D]">{formatINR(amountToFreeShipping)}</strong> more to enjoy{' '}
+            <strong className="text-[#5F684D]">complimentary shipping</strong>.
+          </div>
+        )}
 
-      <div className="flex flex-col gap-8 md:grid md:grid-cols-2 md:gap-10 lg:gap-12">
+        {!deliverable && (
+          <div className="text-xs sm:text-[13px] py-3 px-4 mb-5 rounded-2xl border border-[#D59E96]" style={{ background: RUST_WASH, color: RUST }}>
+            {shippingError || `Sorry, we don't deliver to ${isInternational ? form.country : form.state} yet. Please choose another destination.`}
+          </div>
+        )}
 
-        <div>
-          <p className={sectionHeadClass} style={{ color: TEAL }}>Shipping Details</p>
-          <div className="space-y-3">
-            <div>
-              <label className="text-[11px] font-medium uppercase tracking-wider block mb-1" style={{ color: INK_SOFT }}>
-                Delivery Country *
-              </label>
-              <select
-                value={form.country}
-                onChange={(e) => update('country', e.target.value)}
-                onBlur={() => touch('country')}
-                className={inputClass}
-                style={{
-                  ...inputStyle,
-                  borderColor: err('country') ? RUST : LINE,
-                  color: form.country ? INK : INK_SOFT,
-                }}
-              >
-                <option value="India">India (Domestic)</option>
-                {availableCountries.map((c) => (
-                  <option key={c} value={c}>{c}</option>
-                ))}
-              </select>
-              {err('country') && (
-                <p className="text-[11px] mt-1" style={{ color: RUST }}>{err('country')}</p>
-              )}
-            </div>
+        {/* 2-Column Boutique Checkout Layout */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start">
+          {/* ── LEFT: Shipping Details Card ── */}
+          <div className="lg:col-span-7 bg-[#FCF9FC] rounded-[26px] border border-[#E3D4D9] shadow-card p-5 sm:p-8">
+            <h2 className="font-display text-2xl font-semibold text-[#3A2A24] pb-4 mb-5 border-b border-dashed border-[#E3D4D9]">
+              Shipping Details
+            </h2>
 
-            <SSRKInput
-              placeholder="Full Name *"
-              autoComplete="name"
-              value={form.name}
-              onChange={(e) => update('name', e.target.value)}
-              onBlur={() => touch('name')}
-              error={err('name')}
-            />
-            <SSRKInput
-              placeholder={isInternational ? 'Phone Number (with country code) *' : 'Phone Number (10 digits) *'}
-              type="tel"
-              inputMode="tel"
-              autoComplete="tel"
-              maxLength={isInternational ? 18 : 10}
-              value={form.phone}
-              onChange={(e) => update('phone', e.target.value)}
-              onBlur={() => touch('phone')}
-              error={err('phone')}
-            />
-            <SSRKInput
-              placeholder="Email (optional)"
-              type="email"
-              autoComplete="email"
-              value={form.email}
-              onChange={(e) => update('email', e.target.value)}
-              onBlur={() => touch('email')}
-              error={err('email')}
-            />
-            <SSRKInput
-              placeholder="Address Line 1 *"
-              autoComplete="address-line1"
-              value={form.line1}
-              onChange={(e) => update('line1', e.target.value)}
-              onBlur={() => touch('line1')}
-              error={err('line1')}
-            />
-            <SSRKInput
-              placeholder="Address Line 2"
-              autoComplete="address-line2"
-              value={form.line2}
-              onChange={(e) => update('line2', e.target.value)}
-            />
-            <div className="grid grid-cols-2 gap-3">
-              <SSRKInput
-                placeholder="City *"
-                autoComplete="address-level2"
-                value={form.city}
-                onChange={(e) => update('city', e.target.value)}
-                onBlur={() => touch('city')}
-                error={err('city')}
-              />
+            <div className="space-y-4">
               <div>
-                {!isInternational ? (
-                  <>
-                    <select
+                <label className="text-[11px] font-medium uppercase tracking-wider block mb-1.5 text-[#76605F]">
+                  Delivery Country *
+                </label>
+                <select
+                  value={form.country}
+                  onChange={(e) => update('country', e.target.value)}
+                  onBlur={() => touch('country')}
+                  className={inputClass}
+                  style={{
+                    borderColor: err('country') ? RUST : LINE,
+                    color: form.country ? INK : INK_SOFT,
+                  }}
+                >
+                  <option value="India">India (Domestic)</option>
+                  {availableCountries.map((c) => (
+                    <option key={c} value={c}>{c}</option>
+                  ))}
+                </select>
+                {err('country') && (
+                  <p className="text-[11px] mt-1 pl-1" style={{ color: RUST }}>{err('country')}</p>
+                )}
+              </div>
+
+              <BoutiqueInput
+                label="Full Name *"
+                placeholder="Enter your full name"
+                autoComplete="name"
+                value={form.name}
+                onChange={(e) => update('name', e.target.value)}
+                onBlur={() => touch('name')}
+                error={err('name')}
+              />
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <BoutiqueInput
+                  label={isInternational ? 'Phone Number *' : 'Mobile Number (10 digits) *'}
+                  placeholder={isInternational ? 'With country code' : 'e.g. 9791042354'}
+                  type="tel"
+                  inputMode="tel"
+                  autoComplete="tel"
+                  maxLength={isInternational ? 18 : 10}
+                  value={form.phone}
+                  onChange={(e) => update('phone', e.target.value)}
+                  onBlur={() => touch('phone')}
+                  error={err('phone')}
+                />
+                <BoutiqueInput
+                  label="Email (Optional)"
+                  placeholder="you@example.com"
+                  type="email"
+                  autoComplete="email"
+                  value={form.email}
+                  onChange={(e) => update('email', e.target.value)}
+                  onBlur={() => touch('email')}
+                  error={err('email')}
+                />
+              </div>
+
+              <BoutiqueInput
+                label="Address Line 1 *"
+                placeholder="House / Flat no., Street name"
+                autoComplete="address-line1"
+                value={form.line1}
+                onChange={(e) => update('line1', e.target.value)}
+                onBlur={() => touch('line1')}
+                error={err('line1')}
+              />
+              <BoutiqueInput
+                label="Address Line 2 (Optional)"
+                placeholder="Apartment, area, locality"
+                autoComplete="address-line2"
+                value={form.line2}
+                onChange={(e) => update('line2', e.target.value)}
+              />
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <BoutiqueInput
+                  label="City *"
+                  placeholder="e.g. Chennai"
+                  autoComplete="address-level2"
+                  value={form.city}
+                  onChange={(e) => update('city', e.target.value)}
+                  onBlur={() => touch('city')}
+                  error={err('city')}
+                />
+                <div>
+                  <label className="text-[11px] font-medium uppercase tracking-wider block mb-1.5 text-[#76605F]">
+                    {isInternational ? 'State / Province *' : 'State *'}
+                  </label>
+                  {!isInternational ? (
+                    <>
+                      <select
+                        autoComplete="address-level1"
+                        value={form.state}
+                        onChange={(e) => update('state', e.target.value)}
+                        onBlur={() => touch('state')}
+                        className={inputClass}
+                        style={{
+                          borderColor: err('state') ? RUST : LINE,
+                          color: form.state ? INK : INK_SOFT,
+                        }}
+                      >
+                        <option value="">Select state *</option>
+                        {INDIAN_STATES.map((s) => (
+                          <option key={s} value={s}>{s}</option>
+                        ))}
+                      </select>
+                      {err('state') && (
+                        <p className="text-[11px] mt-1 pl-1" style={{ color: RUST }}>{err('state')}</p>
+                      )}
+                    </>
+                  ) : (
+                    <BoutiqueInput
+                      placeholder="State / Province *"
                       autoComplete="address-level1"
                       value={form.state}
                       onChange={(e) => update('state', e.target.value)}
                       onBlur={() => touch('state')}
-                      className={inputClass}
-                      style={{
-                        ...inputStyle,
-                        borderColor: err('state') ? RUST : LINE,
-                        color: form.state ? INK : INK_SOFT,
-                      }}
-                    >
-                      <option value="">State *</option>
-                      {INDIAN_STATES.map((s) => (
-                        <option key={s} value={s}>{s}</option>
-                      ))}
-                    </select>
-                    {err('state') && (
-                      <p className="text-[11px] mt-1" style={{ color: RUST }}>{err('state')}</p>
-                    )}
-                  </>
-                ) : (
-                  <SSRKInput
-                    placeholder="State / Province *"
-                    autoComplete="address-level1"
-                    value={form.state}
-                    onChange={(e) => update('state', e.target.value)}
-                    onBlur={() => touch('state')}
-                    error={err('state')}
-                  />
-                )}
+                      error={err('state')}
+                    />
+                  )}
+                </div>
               </div>
-            </div>
-            <div className="grid grid-cols-2 gap-3">
-              <SSRKInput
-                placeholder={isInternational ? 'Postal Code / Zip *' : 'Pincode (6 digits) *'}
-                inputMode={isInternational ? 'text' : 'numeric'}
-                maxLength={isInternational ? 10 : 6}
-                autoComplete="postal-code"
-                value={form.pincode}
-                onChange={(e) => update('pincode', e.target.value)}
-                onBlur={() => touch('pincode')}
-                error={err('pincode')}
-              />
-              <SSRKInput
-                placeholder="Landmark"
-                value={form.landmark}
-                onChange={(e) => update('landmark', e.target.value)}
-              />
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <BoutiqueInput
+                  label={isInternational ? 'Postal Code / Zip *' : 'Pincode (6 digits) *'}
+                  placeholder={isInternational ? 'Postal code' : 'e.g. 600073'}
+                  inputMode={isInternational ? 'text' : 'numeric'}
+                  maxLength={isInternational ? 10 : 6}
+                  autoComplete="postal-code"
+                  value={form.pincode}
+                  onChange={(e) => update('pincode', e.target.value)}
+                  onBlur={() => touch('pincode')}
+                  error={err('pincode')}
+                />
+                <BoutiqueInput
+                  label="Landmark (Optional)"
+                  placeholder="Near park, temple, etc."
+                  value={form.landmark}
+                  onChange={(e) => update('landmark', e.target.value)}
+                />
+              </div>
             </div>
           </div>
-        </div>
 
-        <div className="flex flex-col gap-8">
+          {/* ── RIGHT: Sticky Order Summary & Payment ── */}
+          <aside className="lg:col-span-5 lg:sticky lg:top-28 space-y-5">
+            <div className="bg-[#FCF9FC] rounded-[26px] border border-[#E3D4D9] shadow-boutique p-5 sm:p-7">
+              <h2 className="font-display text-2xl font-semibold text-[#3A2A24] pb-4 mb-4 border-b border-dashed border-[#E3D4D9]">
+                Order Summary
+              </h2>
 
-          <div>
-            <p className={sectionHeadClass} style={{ color: TEAL }}>Order Summary</p>
+              {/* Items List */}
+              <div className="space-y-2 max-h-52 overflow-y-auto pr-1">
+                {items.map((i, idx) => (
+                  <div key={idx} className="flex justify-between items-start text-sm py-1.5 gap-3">
+                    <span className="text-[#76605F] leading-snug">
+                      <span className="text-[#3A2A24] font-medium">{i.name}</span>
+                      {(i.color || i.size) && (
+                        <span className="block text-[11px] text-[#76605F]">
+                          {[i.color, i.packDetails ? '' : i.size, i.sleeveType, i.zipType].filter(Boolean).join(' · ')} &times;{i.qty}
+                          {i.isCombo && i.pieces > 1 ? ` · ${i.qty * i.pieces} pcs` : ''}
+                        </span>
+                      )}
+                    </span>
+                    <span className="shrink-0 font-semibold text-[#3A2A24]">
+                      {formatINR(i.price * i.qty)}
+                    </span>
+                  </div>
+                ))}
+              </div>
 
-            <div className="space-y-1.5 max-h-48 overflow-y-auto pr-1">
-              {items.map((i, idx) => (
-                <div key={idx} className="flex justify-between text-sm py-1 gap-2" style={{ color: INK_SOFT }}>
-                  <span className="truncate">
-                    {i.name} ({[i.color, i.packDetails ? '' : i.size, i.sleeveType, i.zipType].filter(Boolean).join('/')}) ×{i.qty}
-                    {i.isCombo && i.pieces > 1 ? ` · ${i.qty * i.pieces} pcs` : ''}
-                  </span>
-                  <span className="shrink-0" style={{ color: INK }}>{formatINR(i.price * i.qty)}</span>
+              {/* Coupon Input */}
+              <div className="mt-4 pt-4 border-t border-dashed border-[#E3D4D9]">
+                <label className="text-[11px] font-medium uppercase tracking-wider flex items-center gap-1.5 text-[#76605F] mb-2">
+                  <Tag size={12} className="text-[#B86F66]" />
+                  <span>Have a Coupon?</span>
+                </label>
+                <div className="flex gap-2">
+                  <input
+                    placeholder="Enter code"
+                    value={coupon}
+                    disabled={Boolean(appliedCoupon) || applyingCoupon}
+                    onChange={(e) => setCoupon(e.target.value.toUpperCase())}
+                    onKeyDown={(e) => e.key === 'Enter' && !appliedCoupon && applyCoupon()}
+                    autoCapitalize="characters"
+                    className={`${inputClass} flex-1 uppercase rounded-full py-2`}
+                    style={{ borderColor: LINE, opacity: appliedCoupon ? 0.7 : 1 }}
+                  />
+                  {appliedCoupon ? (
+                    <button
+                      type="button"
+                      onClick={removeCoupon}
+                      className="px-4 py-2 rounded-full text-xs font-medium border border-[#E3D4D9] text-[#76605F] hover:text-[#3A2A24] bg-[#F5ECF5] transition-colors shrink-0"
+                    >
+                      Remove
+                    </button>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={() => applyCoupon()}
+                      disabled={applyDisabled}
+                      className="px-5 py-2 rounded-full text-xs font-semibold shrink-0 transition-colors disabled:opacity-45 disabled:cursor-not-allowed text-white"
+                      style={{ background: OLIVE }}
+                    >
+                      {applyingCoupon ? 'Applying…' : 'Apply'}
+                    </button>
+                  )}
                 </div>
-              ))}
-            </div>
-
-            {/* Coupon: user types the code, then applies it */}
-            <div className="mt-4">
-              <div className="flex gap-2">
-                <input
-                  placeholder="Coupon code"
-                  value={coupon}
-                  disabled={Boolean(appliedCoupon) || applyingCoupon}
-                  onChange={(e) => setCoupon(e.target.value.toUpperCase())}
-                  onKeyDown={(e) => e.key === 'Enter' && !appliedCoupon && applyCoupon()}
-                  autoCapitalize="characters"
-                  className={`${inputClass} flex-1 uppercase`}
-                  style={{ ...inputStyle, opacity: appliedCoupon ? 0.7 : 1 }}
-                />
-                {appliedCoupon ? (
-                  <button
-                    type="button"
-                    onClick={removeCoupon}
-                    className="px-4 text-sm shrink-0 transition-colors"
-                    style={{ border: `1px solid ${LINE}`, color: INK_SOFT, background: PAPER, borderRadius: '3px' }}
-                  >
-                    Remove
-                  </button>
-                ) : (
-                  <button
-                    type="button"
-                    onClick={() => applyCoupon()}
-                    disabled={applyDisabled}
-                    className="px-4 text-sm shrink-0 transition-colors disabled:cursor-not-allowed"
-                    style={{
-                      border: `1px solid ${applyDisabled ? TEAL_DISABLED : TEAL}`,
-                      color: applyDisabled ? TEAL_DISABLED : TEAL,
-                      background: PAPER,
-                      borderRadius: '3px',
-                    }}
-                  >
-                    {applyingCoupon ? 'Applying…' : 'Apply'}
-                  </button>
+                {appliedCoupon && (
+                  <p className="text-xs mt-2 text-[#7D8669] font-medium">
+                    {appliedCoupon} applied &mdash; you saved {formatINR(discount)}!
+                  </p>
                 )}
               </div>
-              {appliedCoupon && (
-                <p className="text-xs mt-1.5" style={{ color: TEAL }}>
-                  {appliedCoupon} applied. You saved {formatINR(discount)}
-                </p>
-              )}
-            </div>
 
-            <div style={{ height: '1px', background: LINE }} className="my-4" />
-
-            <div className="space-y-1.5 text-sm">
-              <div className="flex justify-between" style={{ color: INK_SOFT }}>
-                <span>Subtotal</span>
-                <span>{formatINR(subtotal)}</span>
+              {/* Breakdown */}
+              <div className="space-y-2 text-sm mt-5 pt-4 border-t border-dashed border-[#E3D4D9]">
+                <div className="flex justify-between text-[#76605F]">
+                  <span>Subtotal</span>
+                  <span className="font-medium text-[#3A2A24]">{formatINR(subtotal)}</span>
+                </div>
+                {wholesaleDiscount > 0 && (
+                  <div className="flex justify-between text-[#9A564E]">
+                    <span>Wholesale Discount{wholesaleTier?.description ? ` (${wholesaleTier.description})` : ''}</span>
+                    <span className="font-medium">−{formatINR(wholesaleDiscount)}</span>
+                  </div>
+                )}
+                {discount > 0 && (
+                  <div className="flex justify-between text-[#7D8669]">
+                    <span>Coupon ({appliedCoupon})</span>
+                    <span className="font-medium">−{formatINR(discount)}</span>
+                  </div>
+                )}
+                <div className="flex justify-between text-[#76605F]">
+                  <span>Shipping {isInternational ? `(${form.country})` : ''}</span>
+                  <span>
+                    {!deliverable ? (
+                      <span style={{ color: RUST }}>Unavailable</span>
+                    ) : shippingLoading ? (
+                      <span className="opacity-65 italic text-xs">Calculating…</span>
+                    ) : shipping === 0 ? (
+                      <span className="text-[#7D8669] font-semibold">Free</span>
+                    ) : shipping !== null ? (
+                      <span className="font-medium text-[#3A2A24]">{formatINR(shipping)}</span>
+                    ) : (
+                      <span className="opacity-60">—</span>
+                    )}
+                  </span>
+                </div>
               </div>
-              {wholesaleDiscount > 0 && (
-                <div className="flex justify-between" style={{ color: TEAL }}>
-                  <span>Wholesale Discount{wholesaleTier?.description ? ` (${wholesaleTier.description})` : ''}</span>
-                  <span>−{formatINR(wholesaleDiscount)}</span>
+
+              {/* Total */}
+              <div className="flex justify-between items-center mt-4 pt-4 border-t border-dashed border-[#E3D4D9]">
+                <span className="text-sm font-semibold uppercase tracking-wider text-[#3A2A24]">Total</span>
+                <span className="font-display text-3xl font-bold text-[#3A2A24]">
+                  {deliverable && total !== null ? formatINR(total) : '—'}
+                </span>
+              </div>
+
+              {/* Payment Method — Single Row */}
+              <div className="mt-6 pt-5 border-t border-dashed border-[#E3D4D9]">
+                <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#76605F] mb-3">
+                  Payment Method
+                </p>
+                <div className="grid grid-cols-2 gap-2.5">
+                  <label
+                    className={`flex items-start gap-2.5 p-3 rounded-2xl border transition-all ${
+                      !isInternational ? 'cursor-pointer' : 'cursor-not-allowed opacity-50'
+                    }`}
+                    style={{
+                      borderColor: !isInternational && paymentMethod === 'razorpay' ? ACCENT : LINE,
+                      background: !isInternational && paymentMethod === 'razorpay' ? '#FFFFFF' : '#F5ECF5',
+                    }}
+                  >
+                    <input
+                      type="radio"
+                      name="checkoutPaymentMethod"
+                      value="razorpay"
+                      disabled={isInternational}
+                      checked={!isInternational && paymentMethod === 'razorpay'}
+                      onChange={() => { if (!isInternational) setPaymentMethod('razorpay'); }}
+                      className="w-4 h-4 mt-0.5 shrink-0"
+                      style={{ accentColor: ACCENT }}
+                    />
+                    <div className="flex-1 min-w-0">
+                      <span className="text-xs sm:text-[13px] font-semibold text-[#3A2A24] block leading-tight">
+                        Pay Online
+                      </span>
+                      <p className="text-[10.5px] text-[#76605F] mt-0.5 leading-snug">
+                        Cards / UPI / Netbanking
+                      </p>
+                    </div>
+                  </label>
+
+                  <label
+                    className={`flex items-start gap-2.5 p-3 rounded-2xl border transition-all ${
+                      isInternational && isInternationalPaymentAllowed ? 'cursor-pointer' : 'cursor-not-allowed opacity-50'
+                    }`}
+                    style={{
+                      borderColor: isInternational && paymentMethod === 'international' ? ACCENT : LINE,
+                      background: isInternational && paymentMethod === 'international' ? '#FFFFFF' : '#F5ECF5',
+                    }}
+                  >
+                    <input
+                      type="radio"
+                      name="checkoutPaymentMethod"
+                      value="international"
+                      disabled={!isInternational || !isInternationalPaymentAllowed}
+                      checked={isInternational && paymentMethod === 'international'}
+                      onChange={() => {
+                        if (isInternational && isInternationalPaymentAllowed) setPaymentMethod('international');
+                      }}
+                      className="w-4 h-4 mt-0.5 shrink-0"
+                      style={{ accentColor: ACCENT }}
+                    />
+                    <div className="flex-1 min-w-0">
+                      <span className="text-xs sm:text-[13px] font-semibold text-[#3A2A24] block leading-tight">
+                        International
+                      </span>
+                      <p className="text-[10.5px] text-[#76605F] mt-0.5 leading-snug">
+                        Global card payments
+                      </p>
+                    </div>
+                  </label>
                 </div>
-              )}
-              {discount > 0 && (
-                <div className="flex justify-between" style={{ color: TEAL }}>
-                  <span>Coupon Discount{appliedCoupon ? ` (${appliedCoupon})` : ''}</span>
-                  <span>−{formatINR(discount)}</span>
-                </div>
-              )}
-              <div className="flex justify-between" style={{ color: INK_SOFT }}>
-                <span>Shipping {isInternational ? `(${form.country})` : ''}</span>
-                <span>
-                  {!deliverable
-                    ? <span style={{ color: RUST }}>Not available for {isInternational ? form.country : form.state}</span>
-                    : shippingLoading
-                      ? <span style={{ color: INK_SOFT, opacity: 0.6 }}>Calculating…</span>
-                      : shipping === 0
-                        ? <span style={{ color: TEAL }}>Free</span>
-                        : shipping !== null
-                          ? formatINR(shipping)
-                          : <span style={{ color: INK_SOFT, opacity: 0.6 }}>—</span>
-                  }
+
+                {isInternational && !isInternationalPaymentAllowed && (
+                  <div className="mt-2.5 text-xs py-2.5 px-3.5 rounded-xl border border-[#D59E96]" style={{ background: RUST_WASH, color: RUST }}>
+                    International online payments are currently unavailable. Please contact store support.
+                  </div>
+                )}
+              </div>
+
+              {/* Place Order CTA */}
+              <button
+                type="button"
+                onClick={placeOrder}
+                disabled={placeOrderDisabled}
+                className="btn-stitched w-full mt-6 py-3.5 text-sm font-semibold disabled:opacity-50 disabled:cursor-not-allowed"
+              >
+                {submitting
+                  ? (checkingStock ? 'Checking stock…' : 'Placing Order…')
+                  : !isFormValid
+                    ? 'Complete Shipping Details'
+                    : !deliverable
+                      ? (shippingError || `Not deliverable to ${isInternational ? form.country : form.state}`)
+                      : (isInternational && !isInternationalPaymentAllowed)
+                        ? 'Payment unavailable for this country'
+                        : shippingLoading
+                          ? 'Calculating shipping…'
+                          : total !== null
+                            ? `Place Order — ${formatINR(total)}`
+                            : 'Place Order'}
+              </button>
+
+              <div className="mt-5 pt-4 border-t border-dashed border-[#E3D4D9] flex items-center justify-center gap-5 text-[11px] text-[#76605F]">
+                <span className="inline-flex items-center gap-1.5">
+                  <ShieldCheck size={14} className="text-[#7D8669]" />
+                  Razorpay Secured
+                </span>
+                <span className="inline-flex items-center gap-1.5">
+                  <Truck size={14} className="text-[#B86F66]" />
+                  Tracked Delivery
                 </span>
               </div>
             </div>
-
-            <div className="flex justify-between mt-3 pt-3 text-base" style={{ borderTop: `1px solid ${LINE}` }}>
-              <span style={{ color: INK }}>Total</span>
-              <span style={{ color: TEAL, fontFamily: FONT_SERIF }}>
-                {deliverable && total !== null ? formatINR(total) : '—'}
-              </span>
-            </div>
-          </div>
-
-          <div>
-            <p className={sectionHeadClass} style={{ color: TEAL }}>Payment Method</p>
-            <div className="space-y-2.5">
-              {/* Option 1: Pay Online */}
-              <label
-                className={`flex items-start gap-3 p-3 sm:p-3.5 rounded border transition-all ${
-                  !isInternational
-                    ? 'cursor-pointer hover:border-[#12233F]'
-                    : 'cursor-not-allowed opacity-50 bg-black/[0.02]'
-                }`}
-                style={{
-                  borderColor: !isInternational && paymentMethod === 'razorpay' ? TEAL : LINE,
-                  background: !isInternational && paymentMethod === 'razorpay' ? '#FFFFFF' : PAPER,
-                }}
-              >
-                <input
-                  type="radio"
-                  name="checkoutPaymentMethod"
-                  value="razorpay"
-                  disabled={isInternational}
-                  checked={!isInternational && paymentMethod === 'razorpay'}
-                  onChange={() => {
-                    if (!isInternational) setPaymentMethod('razorpay');
-                  }}
-                  className="w-4 h-4 mt-0.5 shrink-0"
-                  style={{ accentColor: TEAL }}
-                />
-                <div className="flex-1 min-w-0">
-                  <div className="flex flex-wrap items-center justify-between gap-1">
-                    <span className="text-sm font-medium" style={{ color: INK }}>Pay Online</span>
-                    {!isInternational && (
-                      <span className="text-[10px] px-2 py-0.5 rounded bg-[#FCE4E8] text-[#B02F5E] font-medium uppercase tracking-wider">
-                        Domestic
-                      </span>
-                    )}
-                  </div>
-                  <p className="text-xs mt-0.5" style={{ color: INK_SOFT }}>
-                    Cards / UPI / Netbanking
-                  </p>
-                  {isInternational && (
-                    <p className="text-[11px] mt-1 text-[#7B5D69]">
-                      Available for deliveries within India only
-                    </p>
-                  )}
-                </div>
-              </label>
-
-              {/* Option 2: International Payments (placed directly below Pay Online) */}
-              <label
-                className={`flex items-start gap-3 p-3 sm:p-3.5 rounded border transition-all ${
-                  isInternational && isInternationalPaymentAllowed
-                    ? 'cursor-pointer hover:border-[#12233F]'
-                    : 'cursor-not-allowed opacity-50 bg-black/[0.02]'
-                }`}
-                style={{
-                  borderColor: isInternational && paymentMethod === 'international' ? TEAL : LINE,
-                  background: isInternational && paymentMethod === 'international' ? '#FFFFFF' : PAPER,
-                }}
-              >
-                <input
-                  type="radio"
-                  name="checkoutPaymentMethod"
-                  value="international"
-                  disabled={!isInternational || !isInternationalPaymentAllowed}
-                  checked={isInternational && paymentMethod === 'international'}
-                  onChange={() => {
-                    if (isInternational && isInternationalPaymentAllowed) setPaymentMethod('international');
-                  }}
-                  className="w-4 h-4 mt-0.5 shrink-0"
-                  style={{ accentColor: TEAL }}
-                />
-                <div className="flex-1 min-w-0">
-                  <div className="flex flex-wrap items-center justify-between gap-1">
-                    <span className="text-sm font-medium" style={{ color: INK }}>International Payments</span>
-                    {isInternational && (
-                      <span className="text-[10px] px-2 py-0.5 rounded bg-[#12233F]/10 text-[#12233F] font-medium uppercase tracking-wider">
-                        International
-                      </span>
-                    )}
-                  </div>
-                  <p className="text-xs mt-0.5" style={{ color: INK_SOFT }}>
-                    Secure payment for international orders
-                  </p>
-                  {!isInternational && (
-                    <p className="text-[11px] mt-1 text-[#7B5D69]">
-                      Available for international delivery destinations
-                    </p>
-                  )}
-                </div>
-              </label>
-
-              {/* Notice if destination is international and payment is unconfigured */}
-              {isInternational && !isInternationalPaymentAllowed && (
-                <div
-                  className="text-xs py-2.5 px-3.5 rounded border border-[#F5D5DB]"
-                  style={{ background: RUST_WASH, color: RUST }}
-                >
-                  International online payments are currently unavailable. Please contact store support.
-                </div>
-              )}
-            </div>
-          </div>
-
-          <button
-            onClick={placeOrder}
-            disabled={placeOrderDisabled}
-            className="w-full py-3.5 text-sm font-medium transition-colors disabled:cursor-not-allowed"
-            style={{
-              background: placeOrderDisabled ? TEAL_DISABLED : TEAL,
-              color: PAPER,
-              borderRadius: '4px',
-            }}
-          >
-            {submitting
-              ? (checkingStock ? 'Checking stock…' : 'Placing Order…')
-              : !isFormValid
-                ? 'Complete shipping details'
-                : !deliverable
-                  ? (shippingError || `Not deliverable to ${isInternational ? form.country : form.state}`)
-                  : (isInternational && !isInternationalPaymentAllowed)
-                    ? 'Payment unavailable for this country'
-                    : shippingLoading
-                      ? 'Calculating shipping…'
-                      : total !== null
-                        ? `Place Order — ${formatINR(total)}`
-                        : 'Place Order'
-            }
-          </button>
+          </aside>
         </div>
       </div>
     </div>

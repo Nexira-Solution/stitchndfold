@@ -6,13 +6,13 @@ import { formatINR } from '@/lib/utils';
 import PrintButton from '@/components/PrintButton';
 import PrintStyles from '@/components/PrintStyles';
 
-// JAI WOMENS WORLD Brand Palette
+// STITCH & FOLD Brand Palette
 const INK = '#171717';
-const INK_SOFT = '#7B5D69';
-const PEACH_LIGHT = '#FCE4E8';
-const LINE = '#F5D5DB';
+const INK_SOFT = '#76605F';
+const PEACH_LIGHT = '#ECE0EC';
+const LINE = '#E3D4D9';
 const PAPER = '#FFFFFF';
-const SAGE = '#12233F';
+const SAGE = '#3A2A24';
 const FONT_SERIF = "var(--font-display), 'Cormorant Garamond', Georgia, serif";
 
 export default async function CourierBillPage({ params }) {
@@ -35,8 +35,8 @@ export default async function CourierBillPage({ params }) {
   }
 
   // Use the logo saved in settings, else fall back to a file in /public
-  const logoSrc = settings?.logoUrl || settings?.logo || '/Jai-logo.jpeg';
-  const storeName = settings?.storeName || 'Jai Womens World';
+  const logoSrc = settings?.logoUrl || settings?.logo || '/logo.png';
+  const storeName = settings?.storeName || 'Stitch & Fold';
 
   return (
     <>

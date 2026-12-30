@@ -174,7 +174,7 @@ function CategorySection({ categories = [] }) {
       <SilkWaves />
 
       {/* Ambient Bokeh */}
-      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[350px] bg-gradient-to-r from-[#D99B99]/15 via-[#C9A46A]/10 to-[#F8E9E2]/40 rounded-full blur-3xl pointer-events-none" />
+      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[350px] bg-gradient-to-r from-[#D59E96]/15 via-[#C9A46A]/10 to-[#F8E9E2]/40 rounded-full blur-3xl pointer-events-none" />
 
       <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 z-20">
         
@@ -191,16 +191,16 @@ function CategorySection({ categories = [] }) {
                 />
                 <path
                   d="M16 18C13.5 18 8 16 8 11C8 7 12 4 12 4C12 4 10 9 11 12C12 15 16 18 16 18Z"
-                  fill="#D99B99"
+                  fill="#D59E96"
                 />
                 <path
                   d="M16 18C18.5 18 24 16 24 11C24 7 20 4 20 4C20 4 22 9 21 12C20 15 16 18 16 18Z"
-                  fill="#D99B99"
+                  fill="#D59E96"
                 />
               </svg>
             </div>
             <span className="font-display text-sm tracking-[0.25em] font-semibold text-[#142D40] uppercase">
-              JAI WOMENS WORLD
+              STITCH & FOLD
             </span>
           </div>
 
@@ -280,14 +280,14 @@ function CategorySection({ categories = [] }) {
                     className={`relative w-full p-2 sm:p-2.5 pb-3 sm:pb-3.5 bg-white rounded-md transition-all duration-300 flex flex-col ${
                       isActive
                         ? 'border-2 border-[#C9A46A] shadow-[0_0_30px_rgba(201,164,106,0.45)] -translate-y-2'
-                        : 'border border-[#EBD8D5]/90 shadow-card hover:border-[#D99B99] hover:shadow-boutique hover:-translate-y-1'
+                        : 'border border-[#EBD8D5]/90 shadow-card hover:border-[#D59E96] hover:shadow-boutique hover:-translate-y-1'
                     }`}
                   >
                     {/* Polaroid Photo Image */}
                     <div className="relative aspect-[4/5] w-full overflow-hidden rounded-xs bg-[#F8E9E2]">
                       <img
                         src={c.image}
-                        alt={`Jai Womens World ${c.name} Collection`}
+                        alt={`Stitch & Fold ${c.name} Collection`}
                         loading="lazy"
                         decoding="async"
                         className="w-full h-full object-cover object-top transition-transform duration-700 ease-out group-hover:scale-108"
@@ -309,7 +309,7 @@ function CategorySection({ categories = [] }) {
                         <CategoryIcon
                           type={c.iconType}
                           className={`w-4 h-4 shrink-0 transition-colors ${
-                            isActive ? 'text-[#D99B99]' : 'text-[#B83D65]'
+                            isActive ? 'text-[#D59E96]' : 'text-[#B83D65]'
                           }`}
                         />
                         <span className="font-display text-xs sm:text-[13px] font-semibold tracking-wide truncate">
@@ -344,7 +344,7 @@ function CategorySection({ categories = [] }) {
                 style={{
                   height: '5px',
                   width: i === activeIdx ? '22px' : '6px',
-                  backgroundColor: i === activeIdx ? '#142D40' : '#D99B99',
+                  backgroundColor: i === activeIdx ? '#142D40' : '#D59E96',
                 }}
                 aria-label={`Go to category ${i + 1}`}
               />

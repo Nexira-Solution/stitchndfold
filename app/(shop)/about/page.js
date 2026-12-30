@@ -1,229 +1,128 @@
 import Link from 'next/link';
 import Image from 'next/image';
-import { MessageCircle, MapPin, Phone, Mail, Sparkles, ShieldCheck, HeartHandshake, Truck } from 'lucide-react';
-import { dbConnect } from '@/lib/mongodb';
-import Category from '@/models/Category';
-
-export const revalidate = 3600;
-
-async function getShopHref() {
-  try {
-    await dbConnect();
-    const first = await Category.findOne({ isActive: true, parent: null })
-      .sort({ sortOrder: 1, name: 1 })
-      .select('slug')
-      .lean();
-    return first?.slug ? `/category/${first.slug}` : '/products';
-  } catch {
-    return '/products';
-  }
-}
-
-const WHATSAPP_NUMBER = process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || '919500381414';
-const PHONE_DISPLAY = '+91 9500381414';
-const EMAIL = 'jaiwomensworld@gmail.com';
+import { ArrowRight, Scissors, Leaf, HeartHandshake, Award } from 'lucide-react';
+import { BotanicalSprig, LotusDivider, VintageSewingMachine } from '@/components/Decor';
 
 export const metadata = {
-  title: 'About Us | Jai Womens World',
+  title: 'Our Story',
   description:
-    "Discover the story of Jai Womens World, a premier women's fashion boutique in Tiruvannamalai, Tamil Nadu. Explore our curated kurtis, salwar sets, and dedication to timeless style.",
+    'Learn about Stitch & Fold — a thoughtfully crafted fashion boutique in Chennai dedicated to beautiful fabrics, careful tailoring, and timeless designs.',
 };
 
-const VALUES = [
+const PILLARS = [
   {
-    icon: Sparkles,
-    title: 'Curated Boutique Designs',
-    text: 'Every kurti, salwar set, and nighty is handpicked for impeccable fit, timeless silhouette, and everyday elegance.',
+    Icon: Scissors,
+    title: 'Thoughtful Tailoring',
+    desc: 'Every silhouette is cut, finished, and checked with care for lasting comfort and graceful drape.',
   },
   {
-    icon: ShieldCheck,
-    title: 'Fabric Quality First',
-    text: 'We prioritize breathable pure cottons, fluid rayous, and skin-friendly textiles that look rich and feel effortless all day.',
+    Icon: Leaf,
+    title: 'Handpicked Fabrics',
+    desc: 'We choose breathable cottons, soft linens, and delicate textiles suited to everyday wear and celebrations.',
   },
   {
-    icon: HeartHandshake,
-    title: 'Personalized Customer Care',
-    text: 'Direct communication via WhatsApp for size guidance, styling queries, and custom order assistance.',
+    Icon: Award,
+    title: 'Distinctive Designs',
+    desc: 'Timeless embroidered accents and warm feminine palettes that stay cherished season after season.',
   },
   {
-    icon: Truck,
-    title: 'Pan-India Delivery',
-    text: 'Swift and reliable packaging with door-step delivery across India and prompt tracking updates.',
+    Icon: HeartHandshake,
+    title: 'Personal Care',
+    desc: 'Real support from our Chennai boutique for sizing guidance, order tracking, and custom enquiries.',
   },
 ];
 
-export default async function AboutPage() {
-  const shopHref = await getShopHref();
-  const whatsappUrl = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(
-    'Hi Jai Womens World, I would like to enquire about your boutique collection.'
-  )}`;
-
+export default function AboutPage() {
   return (
-    <div className="bg-[#FFF4F3] min-h-screen">
-      
-      {/* Editorial Hero Banner */}
-      <section className="relative py-20 sm:py-28 bg-gradient-to-b from-[#FFFFFF] to-[#FFF4F3] border-b border-[#F5D5DB]">
-        <div className="max-w-4xl mx-auto px-5 sm:px-8 text-center space-y-4">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#B02F5E]/10 text-[#B02F5E] text-[10.5px] uppercase tracking-[0.25em] font-semibold">
-            Our Story &amp; Philosophy
+    <div className="relative overflow-hidden bg-[#F5ECF5] min-h-screen py-12 sm:py-20">
+      <BotanicalSprig flip className="absolute top-2 -right-8 w-44 opacity-55" />
+
+      <div className="relative z-10 max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+        {/* Hero */}
+        <div className="text-center max-w-2xl mx-auto mb-14">
+          <p className="font-script text-3xl text-[#B86F66] leading-none mb-1">Our Story</p>
+          <h1 className="font-display font-bold text-4xl sm:text-6xl text-[#3A2A24]">
+            The Art Behind Every <span className="italic text-[#9A564E]">Stitch</span>
+          </h1>
+          <LotusDivider className="mt-4" />
+        </div>
+
+        {/* Split Story */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-center mb-16">
+          <div className="lg:col-span-6">
+            <div className="relative max-w-md mx-auto">
+              <div className="relative aspect-[4/3.6] rounded-[36px_80px_36px_36px] overflow-hidden border-2 border-[#FCF9FC] shadow-boutique">
+                <Image
+                  src="/images/brand-story-atelier.jpg"
+                  alt="Hand-embroidered floral linen, wooden thread spools and scissors at Stitch & Fold"
+                  fill
+                  sizes="(max-width: 1024px) 90vw, 440px"
+                  className="object-cover"
+                />
+              </div>
+              <div aria-hidden="true" className="pointer-events-none absolute -inset-3 rounded-[42px_88px_42px_42px] border border-dashed border-[#B86F66]/40" />
+            </div>
           </div>
 
-          <h1 className="font-display text-3xl sm:text-5xl lg:text-6xl font-semibold text-[#12233F] leading-tight">
-            Welcome to <br />
-            <span className="italic font-normal text-[#B02F5E]">Jai Womens World</span>
-          </h1>
-
-          <div className="w-12 h-0.5 bg-[#D9A441] mx-auto my-4" />
-
-          <p className="text-sm sm:text-base text-[#7B5D69] max-w-2xl mx-auto leading-relaxed font-light">
-            Founded in Tiruvannamalai, Tamil Nadu, Jai Womens World was born from a simple passion: to make sophisticated, comfortable, and celebratory women&rsquo;s fashion accessible to every home.
-          </p>
-        </div>
-      </section>
-
-      {/* Brand Identity / Story Section */}
-      <section className="py-20 max-w-7xl mx-auto px-5 sm:px-8">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
-          
-          <div className="lg:col-span-6 relative">
-            <div className="relative aspect-[4/5] rounded-xl overflow-hidden border border-[#F5D5DB] shadow-boutique bg-white flex items-center justify-center">
-              <Image
-                src="/Jai-logo.jpeg"
-                alt="Jai Womens World Logo"
-                fill
-                className="object-cover"
-              />
-              <div className="absolute inset-x-0 bottom-0 p-6 bg-gradient-to-t from-[#12233F]/90 to-transparent text-white text-center">
-                <span className="font-display text-xl font-semibold block">JAI WOMENS WORLD</span>
-                <span className="text-xs uppercase tracking-widest text-[#F4A7BA]">Tiruvannamalai, Tamil Nadu</span>
+          <div className="lg:col-span-6 space-y-5 text-center lg:text-left">
+            <div className="inline-flex items-center gap-3">
+              <div className="relative w-14 h-14 rounded-full overflow-hidden bg-white border border-[#E3D4D9]">
+                <Image src="/logo.png" alt="Stitch & Fold logo" fill sizes="56px" className="object-contain p-0.5" />
+              </div>
+              <div className="text-left">
+                <p className="font-display font-bold text-xl text-[#3A2A24] leading-none">Stitch &amp; Fold</p>
+                <p className="text-xs tracking-[0.16em] uppercase text-[#76605F] mt-0.5">Thoughtfully Crafted</p>
               </div>
             </div>
-          </div>
 
-          <div className="lg:col-span-6 space-y-6">
-            <span className="text-[11px] font-semibold uppercase tracking-[0.22em] text-[#B02F5E] block">
-              Crafted With Purpose
-            </span>
-
-            <h2 className="font-display text-3xl sm:text-4xl font-semibold text-[#12233F] leading-snug">
-              Every Stitch Tells a Tale of Grace
-            </h2>
-
-            <p className="text-sm sm:text-base text-[#7B5D69] font-light leading-relaxed">
-              We understand that Indian women balance tradition and modernity with poise. Our collections reflect this duality — from classic straight-cut cotton kurtis to trending rayon umbrella silhouettes, salwar suit sets, and nighties designed for rest and relaxation.
+            <p className="text-sm sm:text-base text-[#76605F] leading-relaxed">
+              Founded in Rajakilpakkam, Chennai, <strong className="text-[#3A2A24]">Stitch &amp; Fold</strong> celebrates the quiet beauty of handcrafted fashion. We believe every garment should feel personal — from the softness of the fabric to the delicacy of each stitched detail.
+            </p>
+            <p className="text-sm sm:text-base text-[#76605F] leading-relaxed">
+              Whether it is a breezy everyday kurta, an embroidered festive dress, or a thoughtfully finished accessory, every piece is curated and crafted to bring warmth and effortless grace to your wardrobe.
             </p>
 
-            <p className="text-sm sm:text-base text-[#7B5D69] font-light leading-relaxed">
-              Every design is vetted for quality textiles, color fastness, and genuine value. We take pride in serving thousands of satisfied patrons across Tamil Nadu and throughout India with uncompromising honesty and warmth.
-            </p>
-
-            <div className="pt-4 flex flex-col sm:flex-row gap-4">
-              <Link
-                href={shopHref}
-                className="px-8 py-3.5 rounded bg-[#12233F] hover:bg-[#B02F5E] text-white text-xs uppercase tracking-[0.16em] font-semibold transition-all text-center shadow-boutique"
-              >
-                Explore The Collection
+            <div className="pt-2 flex flex-wrap items-center justify-center lg:justify-start gap-4">
+              <Link href="/products" className="btn-stitched text-sm">
+                <span>Explore Collection</span>
+                <ArrowRight size={15} />
               </Link>
-              <a
-                href={whatsappUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="px-8 py-3.5 rounded bg-white hover:bg-[#FCE4E8] text-[#12233F] border border-[#F5D5DB] text-xs uppercase tracking-[0.16em] font-semibold transition-all flex items-center justify-center gap-2"
-              >
-                <MessageCircle size={15} />
-                <span>Chat On WhatsApp</span>
-              </a>
+              <Link href="/contact" className="btn-olive text-sm">
+                <span>Get in Touch</span>
+              </Link>
             </div>
           </div>
-
         </div>
-      </section>
 
-      {/* Values Grid */}
-      <section className="py-20 bg-white border-y border-[#F5D5DB]">
-        <div className="max-w-7xl mx-auto px-5 sm:px-8">
-          <div className="text-center mb-14">
-            <span className="text-[11px] font-semibold uppercase tracking-[0.22em] text-[#B02F5E] block mb-2">
-              Why Choose Us
-            </span>
-            <h2 className="font-display text-2xl sm:text-4xl font-semibold text-[#12233F]">
-              The Jai Boutique Commitment
-            </h2>
-          </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-            {VALUES.map((v, i) => {
-              const Icon = v.icon;
-              return (
-                <div
-                  key={i}
-                  className="p-6 rounded-lg border border-[#F5D5DB] bg-[#FFF4F3]/30 hover:bg-[#FFF4F3]/70 hover:border-[#F4A7BA] transition-all"
-                >
-                  <div className="w-10 h-10 rounded-full bg-white flex items-center justify-center border border-[#F5D5DB] mb-4 text-[#B02F5E] shadow-xs">
-                    <Icon size={18} />
-                  </div>
-                  <h3 className="font-display text-base font-semibold text-[#12233F] mb-2">
-                    {v.title}
-                  </h3>
-                  <p className="text-xs text-[#7B5D69] font-light leading-relaxed">
-                    {v.text}
-                  </p>
-                </div>
-              );
-            })}
-          </div>
-        </div>
-      </section>
-
-      {/* Boutique Visit & Contact Information */}
-      <section className="py-20 max-w-4xl mx-auto px-5 sm:px-8 text-center">
-        <div className="bg-white rounded-xl border border-[#F5D5DB] p-8 sm:p-12 shadow-card space-y-6">
-          <span className="text-[11px] font-semibold uppercase tracking-[0.22em] text-[#B02F5E] block">
-            Visit &amp; Connect
-          </span>
-
-          <h2 className="font-display text-2xl sm:text-3xl font-semibold text-[#12233F]">
-            Our Store Location
-          </h2>
-
-          <div className="space-y-3 text-sm text-[#171717] font-light max-w-md mx-auto pt-2">
-            <div className="flex items-start justify-center gap-2.5">
-              <MapPin size={17} className="text-[#B02F5E] shrink-0 mt-0.5" />
-              <span>
-                24, Chengam Road, 2nd Street,<br />
-                Tiruvannamalai, Tamil Nadu – 606601, India.
+        {/* Pillars */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 mb-16">
+          {PILLARS.map(({ Icon, title, desc }) => (
+            <div key={title} className="rounded-[24px] bg-[#FCF9FC] border border-[#E3D4D9] p-6 text-center shadow-soft">
+              <span className="w-14 h-14 mx-auto rounded-full bg-[#ECE0EC] border border-dashed border-[#D59E96] flex items-center justify-center text-[#9A564E] mb-4">
+                <Icon size={23} strokeWidth={1.4} />
               </span>
+              <h2 className="font-display font-bold text-xl text-[#3A2A24] mb-2">{title}</h2>
+              <p className="text-xs sm:text-sm text-[#76605F] leading-relaxed">{desc}</p>
             </div>
-
-            <div className="flex items-center justify-center gap-2.5">
-              <Phone size={15} className="text-[#D9A441] shrink-0" />
-              <a href={`tel:${WHATSAPP_NUMBER}`} className="hover:text-[#B02F5E] transition-colors font-medium">
-                {PHONE_DISPLAY}
-              </a>
-            </div>
-
-            <div className="flex items-center justify-center gap-2.5">
-              <Mail size={15} className="text-[#D9A441] shrink-0" />
-              <a href={`mailto:${EMAIL}`} className="hover:text-[#B02F5E] transition-colors font-medium">
-                {EMAIL}
-              </a>
-            </div>
-          </div>
-
-          <div className="pt-4">
-            <a
-              href={`https://wa.me/${WHATSAPP_NUMBER}`}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 px-8 py-3.5 rounded bg-[#12233F] hover:bg-[#B02F5E] text-white text-xs uppercase tracking-[0.16em] font-semibold transition-all shadow-boutique"
-            >
-              <MessageCircle size={15} />
-              <span>Connect on WhatsApp</span>
-            </a>
-          </div>
+          ))}
         </div>
-      </section>
 
+        {/* Bottom Studio Note */}
+        <div className="fabric-patch p-8 sm:p-12 flex flex-col md:flex-row items-center justify-between gap-8">
+          <div className="relative z-10 max-w-lg text-center md:text-left">
+            <h2 className="font-display font-bold text-3xl text-[#3A2A24]">Visit Our Studio in Chennai</h2>
+            <p className="mt-2 text-sm text-[#76605F] leading-relaxed">
+              Sumati &middot; Pariha, 1B, 136/4, Jhansi Rani Street, Tellus Avenue Phase 1, Near APJ Abdul Kalam Park, Rajakilpakkam, Chennai - 600073.
+            </p>
+            <p className="mt-2 text-xs text-[#3A2A24]">
+              <a href="mailto:stitchndfold@gmail.com" className="hover:text-[#9A564E] underline decoration-dashed">stitchndfold@gmail.com</a>
+              {' '}&middot;{' '}
+              <a href="tel:+919791042354" className="hover:text-[#9A564E] underline decoration-dashed">+91 9791042354</a>
+            </p>
+          </div>
+          <VintageSewingMachine className="relative z-10 w-52 shrink-0" />
+        </div>
+      </div>
     </div>
   );
 }

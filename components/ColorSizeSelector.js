@@ -2,15 +2,14 @@
 
 import { Ruler } from 'lucide-react';
 
-// Design tokens — JAI WOMENS WORLD brand palette
-const INK = '#171717';
-const INK_SOFT = '#7B5D69';
-const NAVY = '#12233F';
-const ROSE = '#B02F5E';
-const LINE = '#F5D5DB';
-const PAPER = '#FFFFFF';
-const WASH = '#FCE4E8';
-const DISABLED = '#C2B8B2';
+// Stitch & Fold Design Tokens
+const INK = '#3A2A24';
+const INK_SOFT = '#76605F';
+const ACCENT = '#B86F66';
+const LINE = '#E3D4D9';
+const PAPER = '#FCF9FC';
+const WASH = '#ECE0EC';
+const DISABLED = '#C8B8B0';
 
 function AddonSelector({ label, options, activeId, onChange, formatINR }) {
   if (!options?.length) return null;
@@ -21,15 +20,14 @@ function AddonSelector({ label, options, activeId, onChange, formatINR }) {
       <p className="text-xs uppercase tracking-wider mb-2 font-medium" style={{ color: INK_SOFT }}>
         {label}
       </p>
-      <div className="flex gap-2.5 flex-wrap">
+      <div className="flex gap-2 flex-wrap">
         <button
           type="button"
           onClick={() => onChange('')}
-          className="h-9 px-3 text-xs uppercase tracking-wider font-medium transition-colors"
+          className="h-9 px-3.5 rounded-full text-xs font-medium transition-colors"
           style={{
-            borderRadius: '4px',
-            border: `1px solid ${!activeId ? NAVY : LINE}`,
-            background: !activeId ? NAVY : PAPER,
+            border: `1px solid ${!activeId ? ACCENT : LINE}`,
+            background: !activeId ? ACCENT : PAPER,
             color: !activeId ? '#FFFFFF' : INK,
           }}
         >
@@ -45,40 +43,29 @@ function AddonSelector({ label, options, activeId, onChange, formatINR }) {
               type="button"
               disabled={outOfStock}
               onClick={() => onChange(opt._id)}
-              className="flex items-center gap-2 h-9 pl-1.5 pr-3 text-xs uppercase tracking-wider font-medium transition-colors"
+              className="flex items-center gap-2 h-9 pl-1.5 pr-3.5 rounded-full text-xs font-medium transition-colors"
               style={{
-                borderRadius: '4px',
-                border: `1px solid ${outOfStock ? LINE : isActive ? NAVY : LINE}`,
-                background: isActive ? NAVY : PAPER,
+                border: `1px solid ${outOfStock ? LINE : isActive ? ACCENT : LINE}`,
+                background: isActive ? ACCENT : PAPER,
                 color: outOfStock ? DISABLED : isActive ? '#FFFFFF' : INK,
                 textDecoration: outOfStock ? 'line-through' : 'none',
                 cursor: outOfStock ? 'not-allowed' : 'pointer',
               }}
             >
               {opt.image && (
-                <span
-                  className="w-6 h-6 rounded-xs overflow-hidden shrink-0"
-                  style={{ background: WASH }}
-                >
+                <span className="w-6 h-6 rounded-full overflow-hidden shrink-0" style={{ background: WASH }}>
                   <img src={opt.image} alt="" loading="lazy" decoding="async" className="w-full h-full object-cover" />
                 </span>
               )}
               {opt.name}
-              {opt.price > 0 && (
-                <span style={{ opacity: 0.8 }}>+{formatINR(opt.price)}</span>
-              )}
+              {opt.price > 0 && <span style={{ opacity: 0.85 }}>+{formatINR(opt.price)}</span>}
             </button>
           );
         })}
       </div>
 
-      {active?.image && (
-        <div className="mt-2.5 w-16 h-16 rounded-md overflow-hidden border border-[#F5D5DB]" style={{ background: WASH }}>
-          <img src={active.image} alt={active.name} loading="lazy" decoding="async" className="w-full h-full object-cover" />
-        </div>
-      )}
       {active && active.stock > 0 && active.stock <= 5 && (
-        <p className="mt-2 text-xs font-medium" style={{ color: ROSE }}>
+        <p className="mt-2 text-xs font-medium" style={{ color: '#9A564E' }}>
           Only {active.stock} left in stock
         </p>
       )}
@@ -110,8 +97,6 @@ export default function ColorSizeSelector({
   formatINR,
 }) {
   const isJewellery = categoryType === 'jewellery';
-  const sizeStock = (size) => activeVariant?.sizes?.find((s) => s.size === size)?.stock ?? 0;
-
   const variantPrice = Number(activeVariant?.price) || 0;
   const priceOfSize = (s) => (Number(s?.price) > 0 ? Number(s.price) : variantPrice);
   const showSizePrices = !!activeVariant?.sizes?.some((s) => priceOfSize(s) !== variantPrice);
@@ -122,32 +107,31 @@ export default function ColorSizeSelector({
   const hasZipOptions = Array.isArray(zipOptions) && zipOptions.length > 0;
 
   return (
-    <div className="space-y-6">
-
+    <div className="space-y-3">
       {/* Color selector */}
       {hasColors && (
         <div>
-          <p className="text-xs uppercase tracking-wider mb-2.5 font-medium" style={{ color: INK_SOFT }}>
-            {isJewellery ? 'Material/Colour' : 'Color'}
-            {' '}
-            <span className="font-semibold text-[#171717] normal-case">({activeVariant?.color})</span>
+          <p className="text-[11px] uppercase tracking-wider mb-1.5 font-medium" style={{ color: INK_SOFT }}>
+            {isJewellery ? 'Material / Color' : 'Color'}{' '}
+            <span className="font-semibold text-[#3A2A24] normal-case">({activeVariant?.color})</span>
           </p>
 
-          <div className="flex gap-2.5 flex-wrap">
+          <div className="flex gap-2 flex-wrap">
             {variants.map((v) => {
               const isActive = activeVariant?._id === v._id;
               return (
                 <button
                   key={v._id}
+                  type="button"
                   onClick={() => onColorChange(v)}
                   title={v.color}
                   aria-label={v.color}
                   aria-pressed={isActive}
-                  className="relative w-8 h-8 rounded-full transition-all border border-[#12233F]/20"
+                  className="relative w-7 h-7 rounded-full transition-all border border-[#3A2A24]/20"
                   style={{
-                    backgroundColor: v.colorHex || '#ccc',
-                    boxShadow: isActive ? '0 0 0 2px #FFFFFF, 0 0 0 3.5px #12233F' : 'none',
-                    transform: isActive ? 'scale(1.05)' : 'scale(1)',
+                    backgroundColor: v.colorHex || '#D59E96',
+                    boxShadow: isActive ? '0 0 0 2px #FCF9FC, 0 0 0 3.5px #B86F66' : 'none',
+                    transform: isActive ? 'scale(1.06)' : 'scale(1)',
                   }}
                 >
                   {isActive && (
@@ -162,20 +146,20 @@ export default function ColorSizeSelector({
         </div>
       )}
 
-      {/* Size selector */}
+      {/* Size selector (exact rounded-square dusty-rose active chips from reference) */}
       <div>
-        <div className="flex items-center justify-between mb-2">
-          <p className="text-xs uppercase tracking-wider font-medium" style={{ color: INK_SOFT }}>
-            {isJewellery ? 'Ring/Bangle Size' : 'Select Size'}
+        <div className="flex items-center justify-between mb-1.5">
+          <p className="text-xs sm:text-sm font-semibold text-[#3A2A24]">
+            {isJewellery ? 'Ring / Bangle Size' : 'Size'}
           </p>
           {hasSizeChart && (
             <button
               type="button"
               onClick={onViewSizeChart}
-              className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#B02F5E] hover:text-[#12233F] transition-colors uppercase tracking-wider py-1 px-2.5 rounded-full border border-[#B02F5E]/30 hover:border-[#B02F5E] hover:bg-[#FCE4E8]/50 active:scale-95 cursor-pointer"
+              className="inline-flex items-center gap-1.5 text-[11px] font-medium text-[#9A564E] hover:text-[#3A2A24] transition-colors py-0.5 px-2.5 rounded-full border border-[#E3D4D9] bg-[#ECE0EC]/60 hover:border-[#B86F66]"
             >
-              <Ruler size={13} className="text-[#D9A441]" />
-              <span>Size Chart</span>
+              <Ruler size={12} className="text-[#7D8669]" />
+              <span>Size Guide</span>
             </button>
           )}
         </div>
@@ -187,21 +171,22 @@ export default function ColorSizeSelector({
             return (
               <button
                 key={s.size}
+                type="button"
                 disabled={outOfStock}
                 onClick={() => onSizeChange(s.size)}
-                className={`${showSizePrices ? 'min-w-[64px] h-[48px] px-3 flex flex-col items-center justify-center leading-tight' : 'min-w-[42px] h-[38px] px-3'} text-xs font-semibold uppercase tracking-wider transition-all`}
+                className={`${showSizePrices ? 'min-w-[64px] h-[44px] px-3 flex flex-col items-center justify-center leading-tight' : 'min-w-[44px] h-[38px] px-3'} rounded-[12px] text-xs font-semibold uppercase tracking-wide transition-all`}
                 style={{
-                  borderRadius: '4px',
-                  border: `1px solid ${outOfStock ? LINE : active ? NAVY : LINE}`,
-                  background: active ? NAVY : PAPER,
-                  color: outOfStock ? DISABLED : active ? '#FFFFFF' : INK,
+                  border: `1.5px solid ${outOfStock ? LINE : active ? '#B86F66' : '#E3D4D9'}`,
+                  background: active ? '#B86F66' : '#FCF9FC',
+                  color: outOfStock ? DISABLED : active ? '#FFFFFF' : '#3A2A24',
                   textDecoration: outOfStock ? 'line-through' : 'none',
                   cursor: outOfStock ? 'not-allowed' : 'pointer',
+                  boxShadow: active ? '0 8px 18px -8px rgba(151,78,80,0.55)' : '0 2px 6px -4px rgba(70,41,35,0.1)',
                 }}
               >
                 <span>{s.size}</span>
                 {showSizePrices && (
-                  <span className={`text-[10px] font-normal ${active ? 'text-white/80' : 'text-[#7B5D69]'}`}>
+                  <span className={`text-[10px] font-normal ${active ? 'text-white/85' : 'text-[#76605F]'}`}>
                     {formatINR(priceOfSize(s))}
                   </span>
                 )}
@@ -225,11 +210,10 @@ export default function ColorSizeSelector({
                   key={opt}
                   type="button"
                   onClick={() => onSleeveChange(opt)}
-                  className="h-9 px-3.5 text-xs uppercase tracking-wider font-medium transition-colors"
+                  className="h-9 px-4 rounded-full text-xs font-medium transition-colors"
                   style={{
-                    borderRadius: '4px',
-                    border: `1px solid ${active ? NAVY : LINE}`,
-                    background: active ? NAVY : PAPER,
+                    border: `1px solid ${active ? ACCENT : LINE}`,
+                    background: active ? ACCENT : PAPER,
                     color: active ? '#FFFFFF' : INK,
                   }}
                 >
@@ -255,11 +239,10 @@ export default function ColorSizeSelector({
                   key={opt}
                   type="button"
                   onClick={() => onZipChange(opt)}
-                  className="h-9 px-3.5 text-xs uppercase tracking-wider font-medium transition-colors"
+                  className="h-9 px-4 rounded-full text-xs font-medium transition-colors"
                   style={{
-                    borderRadius: '4px',
-                    border: `1px solid ${active ? NAVY : LINE}`,
-                    background: active ? NAVY : PAPER,
+                    border: `1px solid ${active ? ACCENT : LINE}`,
+                    background: active ? ACCENT : PAPER,
                     color: active ? '#FFFFFF' : INK,
                   }}
                 >
@@ -271,7 +254,6 @@ export default function ColorSizeSelector({
         </div>
       )}
 
-      {/* Add-ons: Pant & Shawl */}
       <AddonSelector
         label="Matching Pant"
         options={pantOptions}
@@ -287,7 +269,6 @@ export default function ColorSizeSelector({
         onChange={onShawlChange}
         formatINR={formatINR}
       />
-
     </div>
   );
 }

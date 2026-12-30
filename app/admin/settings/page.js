@@ -34,7 +34,13 @@ export default function AdminSettingsPage() {
             yesterday: { title: '', url: '', ...d.settings.liveStreams?.yesterday },
             today: { title: '', url: '', ...d.settings.liveStreams?.today },
             tomorrow: { title: '', url: '', ...d.settings.liveStreams?.tomorrow }
-          }
+          },
+          footerExploreLinks: Array.isArray(d.settings.footerExploreLinks) && d.settings.footerExploreLinks.length
+            ? d.settings.footerExploreLinks
+            : [],
+          footerSupportLinks: Array.isArray(d.settings.footerSupportLinks) && d.settings.footerSupportLinks.length
+            ? d.settings.footerSupportLinks
+            : []
         })
       );
   }, []);
@@ -172,6 +178,27 @@ export default function AdminSettingsPage() {
     setForm((f) => ({
       ...f,
       wholesaleTiers: f.wholesaleTiers.filter((_, i) => i !== idx)
+    }));
+  }
+
+  function addFooterLink(field) {
+    setForm((f) => ({
+      ...f,
+      [field]: [...(f[field] || []), { label: '', href: '/' }]
+    }));
+  }
+
+  function updateFooterLink(field, idx, patch) {
+    setForm((f) => ({
+      ...f,
+      [field]: (f[field] || []).map((item, i) => (i === idx ? { ...item, ...patch } : item))
+    }));
+  }
+
+  function removeFooterLink(field, idx) {
+    setForm((f) => ({
+      ...f,
+      [field]: (f[field] || []).filter((_, i) => i !== idx)
     }));
   }
 
@@ -691,6 +718,187 @@ export default function AdminSettingsPage() {
               </table>
             </div>
           )}
+        </div>
+
+        {/* ───────── Complete Footer Section Settings ───────── */}
+        <div className="pt-5 border-t space-y-4">
+          <div>
+            <h2 className="font-semibold text-base">Footer Section Settings</h2>
+            <p className="text-xs text-brand-ink/50">
+              Everything displayed in the storefront footer — brand text, contact details, links, headings, copyright, and credit — is managed here.
+            </p>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label className="text-xs font-medium">Tagline</label>
+              <input
+                className="w-full border rounded-lg px-3 py-2 text-sm mt-1"
+                placeholder="e.g. Thoughtfully Crafted"
+                value={form.tagline || ''}
+                onChange={(e) => setForm({ ...form, tagline: e.target.value })}
+              />
+            </div>
+            <div>
+              <label className="text-xs font-medium">Email Address</label>
+              <input
+                type="email"
+                className="w-full border rounded-lg px-3 py-2 text-sm mt-1"
+                placeholder="e.g. stitchndfold@gmail.com"
+                value={form.email || ''}
+                onChange={(e) => setForm({ ...form, email: e.target.value })}
+              />
+            </div>
+            <div>
+              <label className="text-xs font-medium">Display Phone Number</label>
+              <input
+                className="w-full border rounded-lg px-3 py-2 text-sm mt-1"
+                placeholder="e.g. +91 9791042354"
+                value={form.phone || ''}
+                onChange={(e) => setForm({ ...form, phone: e.target.value })}
+              />
+            </div>
+            <div>
+              <label className="text-xs font-medium">Copyright Text (optional)</label>
+              <input
+                className="w-full border rounded-lg px-3 py-2 text-sm mt-1"
+                placeholder="Leave blank for © Year Store Name. All rights reserved."
+                value={form.footerCopyright || ''}
+                onChange={(e) => setForm({ ...form, footerCopyright: e.target.value })}
+              />
+            </div>
+          </div>
+
+          <div>
+            <label className="text-xs font-medium">Footer Brand Description</label>
+            <textarea
+              rows={2}
+              className="w-full border rounded-lg px-3 py-2 text-sm mt-1"
+              placeholder="Short description shown below the logo in the footer"
+              value={form.footerDescription || ''}
+              onChange={(e) => setForm({ ...form, footerDescription: e.target.value })}
+            />
+          </div>
+
+          {/* Column Headings */}
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+            <div>
+              <label className="text-xs font-medium">Categories Heading</label>
+              <input
+                className="w-full border rounded-lg px-3 py-1.5 text-sm mt-1"
+                value={form.footerCategoriesTitle ?? 'Shop'}
+                onChange={(e) => setForm({ ...form, footerCategoriesTitle: e.target.value })}
+              />
+            </div>
+            <div>
+              <label className="text-xs font-medium">Explore Heading</label>
+              <input
+                className="w-full border rounded-lg px-3 py-1.5 text-sm mt-1"
+                value={form.footerExploreTitle ?? 'Explore'}
+                onChange={(e) => setForm({ ...form, footerExploreTitle: e.target.value })}
+              />
+            </div>
+            <div>
+              <label className="text-xs font-medium">Support Heading</label>
+              <input
+                className="w-full border rounded-lg px-3 py-1.5 text-sm mt-1"
+                value={form.footerSupportTitle ?? 'Customer Care'}
+                onChange={(e) => setForm({ ...form, footerSupportTitle: e.target.value })}
+              />
+            </div>
+            <div>
+              <label className="text-xs font-medium">Contact Heading</label>
+              <input
+                className="w-full border rounded-lg px-3 py-1.5 text-sm mt-1"
+                value={form.footerContactTitle ?? 'Visit & Contact'}
+                onChange={(e) => setForm({ ...form, footerContactTitle: e.target.value })}
+              />
+            </div>
+          </div>
+
+          {/* Explore Links Editor */}
+          <div className="border rounded-xl p-3.5 space-y-2.5">
+            <div className="flex items-center justify-between">
+              <span className="text-xs font-semibold uppercase tracking-wider">Explore Links</span>
+              <button
+                type="button"
+                onClick={() => addFooterLink('footerExploreLinks')}
+                className="inline-flex items-center gap-1 text-xs font-medium text-[#B86F66] hover:text-[#3A2A24]"
+              >
+                <Plus size={14} /> Add Link
+              </button>
+            </div>
+            {(form.footerExploreLinks || []).length === 0 ? (
+              <p className="text-xs text-brand-ink/50">No explore links added yet.</p>
+            ) : (
+              (form.footerExploreLinks || []).map((link, idx) => (
+                <div key={idx} className="grid grid-cols-12 gap-2 items-center">
+                  <input
+                    className="col-span-5 border rounded-lg px-2.5 py-1.5 text-xs"
+                    placeholder="Label (e.g. Home)"
+                    value={link.label || ''}
+                    onChange={(e) => updateFooterLink('footerExploreLinks', idx, { label: e.target.value })}
+                  />
+                  <input
+                    className="col-span-6 border rounded-lg px-2.5 py-1.5 text-xs"
+                    placeholder="URL (e.g. /products)"
+                    value={link.href || ''}
+                    onChange={(e) => updateFooterLink('footerExploreLinks', idx, { href: e.target.value })}
+                  />
+                  <button
+                    type="button"
+                    onClick={() => removeFooterLink('footerExploreLinks', idx)}
+                    className="col-span-1 flex justify-center text-[#9A564E]"
+                    title="Remove link"
+                  >
+                    <Trash2 size={14} />
+                  </button>
+                </div>
+              ))
+            )}
+          </div>
+
+          {/* Customer Care Links Editor */}
+          <div className="border rounded-xl p-3.5 space-y-2.5">
+            <div className="flex items-center justify-between">
+              <span className="text-xs font-semibold uppercase tracking-wider">Customer Care Links</span>
+              <button
+                type="button"
+                onClick={() => addFooterLink('footerSupportLinks')}
+                className="inline-flex items-center gap-1 text-xs font-medium text-[#B86F66] hover:text-[#3A2A24]"
+              >
+                <Plus size={14} /> Add Link
+              </button>
+            </div>
+            {(form.footerSupportLinks || []).length === 0 ? (
+              <p className="text-xs text-brand-ink/50">No customer care links added yet.</p>
+            ) : (
+              (form.footerSupportLinks || []).map((link, idx) => (
+                <div key={idx} className="grid grid-cols-12 gap-2 items-center">
+                  <input
+                    className="col-span-5 border rounded-lg px-2.5 py-1.5 text-xs"
+                    placeholder="Label (e.g. Track Order)"
+                    value={link.label || ''}
+                    onChange={(e) => updateFooterLink('footerSupportLinks', idx, { label: e.target.value })}
+                  />
+                  <input
+                    className="col-span-6 border rounded-lg px-2.5 py-1.5 text-xs"
+                    placeholder="URL (e.g. /orders)"
+                    value={link.href || ''}
+                    onChange={(e) => updateFooterLink('footerSupportLinks', idx, { href: e.target.value })}
+                  />
+                  <button
+                    type="button"
+                    onClick={() => removeFooterLink('footerSupportLinks', idx)}
+                    className="col-span-1 flex justify-center text-[#9A564E]"
+                    title="Remove link"
+                  >
+                    <Trash2 size={14} />
+                  </button>
+                </div>
+              ))
+            )}
+          </div>
         </div>
 
         <div className="pt-4 border-t">

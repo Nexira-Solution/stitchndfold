@@ -6,13 +6,13 @@ import { formatINR } from '@/lib/utils';
 import PrintButton from '@/components/PrintButton';
 import PrintStyles from '@/components/PrintStyles';
 
-// JAI WOMENS WORLD Brand Palette
+// STITCH & FOLD Brand Palette
 const INK = '#171717';
-const INK_SOFT = '#7B5D69';
-const PEACH = '#D9A441';
-const LINE = '#F5D5DB';
+const INK_SOFT = '#76605F';
+const PEACH = '#B58A63';
+const LINE = '#E3D4D9';
 const PAPER = '#FFFFFF';
-const SAGE = '#12233F';
+const SAGE = '#3A2A24';
 const FONT_SERIF = "var(--font-display), 'Cormorant Garamond', Georgia, serif";
 
 export default async function InvoicePage({ params }) {
@@ -33,11 +33,11 @@ export default async function InvoicePage({ params }) {
   return (
     <>
       <PrintStyles />
-      <div className="print-area max-w-2xl mx-auto p-8 sm:p-10 my-8 rounded-lg border border-[#F5D5DB] shadow-sm" style={{ background: PAPER, color: INK }}>
+      <div className="print-area max-w-2xl mx-auto p-8 sm:p-10 my-8 rounded-lg border border-[#E3D4D9] shadow-sm" style={{ background: PAPER, color: INK }}>
         <div className="flex justify-between items-start pb-5 mb-6" style={{ borderBottom: `1px solid ${LINE}` }}>
           <div>
             <h1 className="text-[22px] font-semibold" style={{ fontFamily: FONT_SERIF, color: INK }}>
-              {settings?.storeName || 'Jai Womens World'}
+              {settings?.storeName || 'Stitch & Fold'}
             </h1>
             <p className="text-sm mt-1" style={{ color: INK_SOFT }}>{settings?.address || 'Tamil Nadu'}</p>
             <p className="text-sm" style={{ color: INK_SOFT }}>WhatsApp: +{settings?.whatsapp}</p>
@@ -111,7 +111,7 @@ export default async function InvoicePage({ params }) {
         </div>
 
         <p className="text-center text-xs mt-12" style={{ color: INK_SOFT }}>
-          Thank you for shopping with {settings?.storeName || 'Jai Womens World'}
+          Thank you for shopping with {settings?.storeName || 'Stitch & Fold'}
         </p>
 
         <div className="mt-6 no-print">

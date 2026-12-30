@@ -699,24 +699,24 @@ export default function ProductSizeChartSelector({
                 {/* Product-Specific Chart Preview + Edit This Table button */}
                 <div
                   className="p-3.5 sm:p-4 rounded-lg"
-                  style={{ background: '#FFF4F3', border: '1px solid #F5D5DB' }}
+                  style={{ background: '#F5ECF5', border: '1px solid #E3D4D9' }}
                 >
                   <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
                     <div className="flex flex-wrap items-center gap-2">
-                      <Ruler size={15} style={{ color: '#B02F5E' }} />
-                      <span className="text-sm font-semibold" style={{ color: '#12233F' }}>
+                      <Ruler size={15} style={{ color: '#B86F66' }} />
+                      <span className="text-sm font-semibold" style={{ color: '#3A2A24' }}>
                         {selectedDressCategory} Size Chart
                       </span>
                       <span
                         className="text-[11px] font-semibold px-2.5 py-0.5 rounded-full"
-                        style={{ background: '#12233F', color: '#FFFFFF' }}
+                        style={{ background: '#3A2A24', color: '#FFFFFF' }}
                       >
                         Unit: {unitLabel}
                       </span>
                       {chart.isCustomized && (
                         <span
                           className="text-[10px] font-semibold px-2 py-0.5 rounded-full"
-                          style={{ background: '#FCE4E8', color: '#B02F5E' }}
+                          style={{ background: '#ECE0EC', color: '#B86F66' }}
                         >
                           Product-Specific Customized
                         </span>
@@ -751,13 +751,13 @@ export default function ProductSizeChartSelector({
                   </div>
 
                   {previewRows.length === 0 ? (
-                    <p className="text-xs text-center py-4" style={{ color: '#7B5D69' }}>
+                    <p className="text-xs text-center py-4" style={{ color: '#76605F' }}>
                       Select at least one size above or click &quot;Edit This Table&quot; to customize measurements.
                     </p>
                   ) : (
-                    <div className="overflow-x-auto rounded-lg border border-[#F5D5DB] bg-white">
+                    <div className="overflow-x-auto rounded-lg border border-[#E3D4D9] bg-white">
                       <table className="w-full text-left text-xs min-w-[420px]">
-                        <thead className="bg-[#FFF4F3] text-[#12233F] uppercase tracking-wider border-b border-[#F5D5DB]">
+                        <thead className="bg-[#F5ECF5] text-[#3A2A24] uppercase tracking-wider border-b border-[#E3D4D9]">
                           <tr>
                             {previewColumns.map((col) => (
                               <th key={col} className="py-2.5 px-3 font-semibold whitespace-nowrap">
@@ -766,10 +766,10 @@ export default function ProductSizeChartSelector({
                             ))}
                           </tr>
                         </thead>
-                        <tbody className="divide-y divide-[#F5D5DB]">
+                        <tbody className="divide-y divide-[#E3D4D9]">
                           {previewRows.map((row, idx) => (
                             <tr key={`${row.size}-${idx}`}>
-                              <td className="py-2 px-3 font-bold text-[#12233F] whitespace-nowrap">
+                              <td className="py-2 px-3 font-bold text-[#3A2A24] whitespace-nowrap">
                                 {row.size}
                               </td>
                               {previewMeasurementCols.map((col) => {
@@ -779,7 +779,7 @@ export default function ProductSizeChartSelector({
                                 return (
                                   <td
                                     key={col}
-                                    className="py-2 px-3 text-[#7B5D69] whitespace-nowrap"
+                                    className="py-2 px-3 text-[#76605F] whitespace-nowrap"
                                   >
                                     {hasVal ? String(val) : '—'}
                                   </td>
@@ -1087,23 +1087,23 @@ export default function ProductSizeChartSelector({
 
               {/* Live Preview inside Custom Chart Creation */}
               {editorMode === 'create-custom' && (
-                <div className="p-3 rounded-lg bg-[#FFF4F3] border border-[#F5D5DB] space-y-2">
+                <div className="p-3 rounded-lg bg-[#F5ECF5] border border-[#E3D4D9] space-y-2">
                   <div className="flex items-center justify-between gap-2">
-                    <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#12233F]">
+                    <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#3A2A24]">
                       <Eye size={14} /> Live Preview ({selectedDressCategory})
                     </span>
-                    <span className="text-[10.5px] font-semibold px-2.5 py-0.5 rounded-full bg-[#12233F] text-white">
+                    <span className="text-[10.5px] font-semibold px-2.5 py-0.5 rounded-full bg-[#3A2A24] text-white">
                       Unit: {draft.unit === 'cm' ? 'CM' : 'Inches'}
                     </span>
                   </div>
                   {draftPreviewRows.length === 0 ? (
-                    <p className="text-xs text-[#7B5D69] text-center py-2">
+                    <p className="text-xs text-[#76605F] text-center py-2">
                       Enter numeric measurements above to preview.
                     </p>
                   ) : (
-                    <div className="overflow-x-auto rounded border border-[#F5D5DB] bg-white">
+                    <div className="overflow-x-auto rounded border border-[#E3D4D9] bg-white">
                       <table className="w-full text-left text-xs min-w-[400px]">
-                        <thead className="bg-[#FFF4F3] text-[#12233F] uppercase border-b border-[#F5D5DB]">
+                        <thead className="bg-[#F5ECF5] text-[#3A2A24] uppercase border-b border-[#E3D4D9]">
                           <tr>
                             {draft.columns.map((c) => (
                               <th key={c} className="py-2 px-3 font-semibold whitespace-nowrap">
@@ -1112,14 +1112,14 @@ export default function ProductSizeChartSelector({
                             ))}
                           </tr>
                         </thead>
-                        <tbody className="divide-y divide-[#F5D5DB]">
+                        <tbody className="divide-y divide-[#E3D4D9]">
                           {draftPreviewRows.map((row, idx) => (
                             <tr key={idx}>
-                              <td className="py-2 px-3 font-bold text-[#12233F] whitespace-nowrap">
+                              <td className="py-2 px-3 font-bold text-[#3A2A24] whitespace-nowrap">
                                 {row.size}
                               </td>
                               {draftMeasurementCols.map((c) => (
-                                <td key={c} className="py-2 px-3 text-[#7B5D69] whitespace-nowrap">
+                                <td key={c} className="py-2 px-3 text-[#76605F] whitespace-nowrap">
                                   {row.measurements?.[c] ?? '—'}
                                 </td>
                               ))}

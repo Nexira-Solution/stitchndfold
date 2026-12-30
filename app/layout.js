@@ -7,16 +7,17 @@ import { FlipCardProvider } from '@/components/FlipCardContext';
 import { dbConnect } from '@/lib/mongodb';
 import Settings from '@/models/Settings';
 
-const SITE_NAME = 'Jai Womens World';
-const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || 'https://www.jaiwomensworld.com';
-const DEFAULT_TITLE = "Jai Womens World | Premium Women's Fashion Boutique";
+const SITE_NAME = 'Stitch & Fold';
+const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || 'https://www.stitchndfold.com';
+const DEFAULT_TITLE = 'Stitch & Fold | Thoughtfully Crafted Fashion Boutique';
 const DEFAULT_DESCRIPTION =
-  "Discover timeless women's fashion at Jai Womens World. Thoughtfully curated kurtis, salwar sets, nighties and chic ethnic boutique collections in Tiruvannamalai, Tamil Nadu.";
-const DEFAULT_OG_IMAGE = '/Jai-logo.jpeg';
+  'Discover handcrafted fashion, carefully selected fabrics, embroidered kurtas, linen dresses and timeless boutique designs at Stitch & Fold, Chennai.';
+const DEFAULT_OG_IMAGE = '/logo.png';
 
 // Cached for 1 hour. Call revalidateTag('settings') after saving settings in admin.
 const getSeoSettings = unstable_cache(
   async () => {
+    if (!process.env.MONGODB_URI) return null;
     try {
       await dbConnect();
       const s = await Settings.findOne({ key: 'global' })
@@ -50,15 +51,16 @@ export async function generateMetadata() {
     description,
     applicationName: brandName,
     keywords: [
-      "women's clothing",
-      "women's fashion boutique",
-      "ethnic wear for women",
-      'salwar set online',
-      'kurtis online',
-      'nighties collection',
-      'boutique shopping Tiruvannamalai',
-      'women fashion store Tamil Nadu',
-      'Jai Womens World',
+      'Handcrafted fashion',
+      'Designer dresses',
+      'Elegant ethnic wear',
+      'Premium fabrics',
+      'Boutique clothing',
+      'Handcrafted attire',
+      "Women's fashion",
+      'Unique fashion designs',
+      'Stitch & Fold',
+      'Boutique Chennai',
     ],
     authors: [{ name: brandName, url: SITE_URL }],
     creator: brandName,
@@ -66,11 +68,11 @@ export async function generateMetadata() {
     category: 'fashion',
     icons: {
       icon: [
-        { url: '/favicon.ico' },
-        { url: '/Jai-logo.jpeg', type: 'image/jpeg' },
+        { url: '/logo.png?v=sf2', type: 'image/png' },
+        { url: '/favicon.ico?v=sf2', type: 'image/x-icon' },
       ],
-      shortcut: ['/favicon.ico'],
-      apple: [{ url: '/Jai-logo.jpeg' }],
+      shortcut: ['/favicon.ico?v=sf2'],
+      apple: [{ url: '/logo.png?v=sf2' }],
     },
     alternates: {
       canonical: '/',
@@ -98,7 +100,7 @@ export async function generateMetadata() {
           url: DEFAULT_OG_IMAGE,
           width: 800,
           height: 800,
-          alt: `${brandName} - Premium Women's Fashion Boutique`,
+          alt: `${brandName} - Thoughtfully Crafted Fashion Boutique`,
         },
       ],
     },
@@ -122,7 +124,7 @@ export async function generateMetadata() {
 export const viewport = {
   width: 'device-width',
   initialScale: 1,
-  themeColor: '#FFF4F3',
+  themeColor: '#F5ECF5',
 };
 
 // Structured data (JSON-LD) for Google search indexation
@@ -134,10 +136,11 @@ const jsonLd = {
       '@id': `${SITE_URL}/#organization`,
       name: SITE_NAME,
       url: SITE_URL,
-      logo: `${SITE_URL}/Jai-logo.jpeg`,
+      logo: `${SITE_URL}/logo.png`,
+      email: 'stitchndfold@gmail.com',
       contactPoint: {
         '@type': 'ContactPoint',
-        telephone: '+91-9500381414',
+        telephone: '+91-9791042354',
         contactType: 'customer service',
         areaServed: 'IN',
         availableLanguage: ['English', 'Tamil'],
@@ -156,16 +159,16 @@ const jsonLd = {
       '@id': `${SITE_URL}/#store`,
       name: SITE_NAME,
       url: SITE_URL,
-      image: `${SITE_URL}/Jai-logo.jpeg`,
-      telephone: '+91-9500381414',
-      email: 'jaiwomensworld@gmail.com',
+      image: `${SITE_URL}/logo.png`,
+      telephone: '+91-9791042354',
+      email: 'stitchndfold@gmail.com',
       priceRange: '₹₹',
       address: {
         '@type': 'PostalAddress',
-        streetAddress: '24, Chengam Road, 2nd Street',
-        addressLocality: 'Tiruvannamalai',
+        streetAddress: 'Pariha, 1B, 136/4, Jhansi Rani Street, Tellus Avenue Phase 1, Near APJ Abdul Kalam Park, Rajakilpakkam',
+        addressLocality: 'Chennai',
         addressRegion: 'Tamil Nadu',
-        postalCode: '606601',
+        postalCode: '600073',
         addressCountry: 'IN',
       },
     },
@@ -176,18 +179,17 @@ export default function RootLayout({ children }) {
   return (
     <html lang="en-IN">
       <head>
-        <link rel="icon" href="/icon.png?v=3" type="image/png" sizes="192x192" />
-        <link rel="icon" href="/Jai-logo.jpeg?v=3" type="image/jpeg" />
-        <link rel="shortcut icon" href="/Jai-logo.jpeg?v=3" type="image/jpeg" />
-        <link rel="apple-touch-icon" href="/icon.png?v=3" />
+        <link rel="icon" href="/logo.png?v=sf2" type="image/png" />
+        <link rel="shortcut icon" href="/favicon.ico?v=sf2" type="image/x-icon" />
+        <link rel="apple-touch-icon" href="/logo.png?v=sf2" />
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
         <link
-          href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Playfair+Display:ital,wght@0,500;0,600;0,700;0,800;1,500;1,600&display=swap"
+          href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;0,9..144,700;1,9..144,400;1,9..144,600&family=Outfit:wght@300;400;500;600;700&family=Parisienne&display=swap"
           rel="stylesheet"
         />
       </head>
-      <body className="font-body antialiased selection:bg-[#B02F5E] selection:text-white">
+      <body className="font-body antialiased bg-[#F5ECF5] text-[#3A2A24] selection:bg-[#D59E96] selection:text-[#3A2A24]">
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{
@@ -208,19 +210,20 @@ export default function RootLayout({ children }) {
           toastOptions={{
             style: {
               fontFamily: 'var(--font-body)',
-              background: '#FFFFFF',
-              color: '#171717',
-              border: '1px solid #F5D5DB',
-              borderRadius: '6px',
+              background: '#FCF9FC',
+              color: '#3A2A24',
+              border: '1px solid #E3D4D9',
+              borderRadius: '9999px',
               fontSize: '13px',
               fontWeight: '500',
-              boxShadow: '0 8px 24px rgba(18,35,63,0.08)',
+              padding: '10px 18px',
+              boxShadow: '0 10px 28px rgba(70,41,35,0.12)',
             },
             success: {
-              iconTheme: { primary: '#B02F5E', secondary: '#FFFFFF' },
+              iconTheme: { primary: '#B86F66', secondary: '#FCF9FC' },
             },
             error: {
-              iconTheme: { primary: '#C2384F', secondary: '#FFFFFF' },
+              iconTheme: { primary: '#9A564E', secondary: '#FCF9FC' },
             },
           }}
         />

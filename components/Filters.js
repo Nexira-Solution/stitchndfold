@@ -1,12 +1,9 @@
 'use client';
 
+import { useState } from 'react';
 import { useRouter, useSearchParams, usePathname } from 'next/navigation';
-import {
-  SlidersHorizontal,
-  RotateCcw,
-  Sparkles,
-  X,
-} from 'lucide-react';
+import { AnimatePresence, motion } from 'framer-motion';
+import { SlidersHorizontal, RotateCcw, Sparkles, X } from 'lucide-react';
 import CustomDropdown from './CustomDropdown';
 
 export default function Filters({
@@ -16,11 +13,11 @@ export default function Filters({
   currentSort = 'newest',
   sort,
   onSortChange,
-  total = 0,
 }) {
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
+  const [drawerOpen, setDrawerOpen] = useState(false);
 
   const updateParam = (key, value) => {
     const params = new URLSearchParams(searchParams.toString());
@@ -29,7 +26,6 @@ export default function Filters({
     } else {
       params.delete(key);
     }
-    // If setting sort to default ('newest'), remove sort param
     if (key === 'sort' && value === 'newest') {
       params.delete('sort');
     }
@@ -39,31 +35,29 @@ export default function Filters({
   };
 
   const handleReset = () => {
+    setDrawerOpen(false);
     router.push(pathname);
   };
 
-  // Support single-sort mode when used on category pages without category list
+  // Single-sort mode for category pages
   if (categories.length === 0) {
     const activeSort = sort || currentSort;
     const handleSort = (v) => {
-      if (typeof onSortChange === 'function') {
-        onSortChange(v);
-      } else {
-        updateParam('sort', v);
-      }
+      if (typeof onSortChange === 'function') onSortChange(v);
+      else updateParam('sort', v);
     };
 
     return (
-      <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 py-3 px-4 mb-6 rounded-xl bg-white border border-[#F5D5DB] shadow-xs relative z-20">
-        <div className="flex items-center gap-2 text-xs uppercase tracking-wider text-[#12233F] font-semibold">
-          <SlidersHorizontal size={14} className="text-[#B02F5E]" />
+      <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 py-3 px-4 mb-7 rounded-2xl bg-[#FCF9FC] border border-[#E3D4D9] shadow-soft relative z-20">
+        <div className="flex items-center gap-2 text-xs uppercase tracking-[0.14em] text-[#3A2A24] font-semibold">
+          <SlidersHorizontal size={14} className="text-[#7D8669]" />
           <span>Sort Collection</span>
         </div>
         <div className="w-full sm:w-56">
           <CustomDropdown
             options={[
-              { value: 'newest', label: 'Newest Arrivals' },
-              { value: 'bestselling', label: 'Most Loved / Popular' },
+              { value: 'newest', label: 'Sort: Newest' },
+              { value: 'bestselling', label: 'Most Popular' },
               { value: 'priceLow', label: 'Price: Low to High' },
               { value: 'priceHigh', label: 'Price: High to Low' },
             ]}
@@ -86,143 +80,200 @@ export default function Filters({
     currentSort !== 'newest' && currentSort !== 'recommended',
   ].filter(Boolean).length;
 
-  // Options configuration
   const categoryOptions = [
     { value: 'all', label: 'All Categories' },
-    ...categories.map((c) => ({
-      value: c.slug,
-      label: c.name,
-    })),
+    ...categories.map((c) => ({ value: c.slug, label: c.name })),
   ];
 
   const arrivalOptions = [
-    { value: 'all', label: 'All Products' },
+    { value: 'all', label: 'All Pieces' },
     { value: 'new', label: 'New Arrivals' },
   ];
 
   const sortOptions = [
-    { value: 'newest', label: 'Recommended' },
+    { value: 'newest', label: 'Sort: Newest' },
     { value: 'priceLow', label: 'Price: Low to High' },
     { value: 'priceHigh', label: 'Price: High to Low' },
   ];
 
   return (
-    <div className="bg-white rounded-2xl border border-[#F5D5DB] p-4 sm:p-5 mb-8 shadow-[0_4px_20px_-10px_rgba(107,24,56,0.08)] relative z-20 overflow-visible">
-      {/* Header bar: Title & Reset Button */}
-      <div className="flex items-center justify-between pb-3.5 border-b border-[#F5D5DB]/80 mb-3.5">
-        <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-[#12233F]">
-          <SlidersHorizontal size={15} className="text-[#B02F5E]" />
-          <span>Filter &amp; Sort</span>
-          {activeCount > 0 && (
-            <span className="ml-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#B02F5E] text-white">
-              {activeCount} active
-            </span>
-          )}
+    <div className="mb-8 relative z-20">
+      {/* Compact Boutique Filter Toolbar matching reference */}
+      <div className="flex flex-wrap items-center justify-between gap-3 py-3 border-y border-dashed border-[#E3D4D9]">
+        <div className="flex items-center gap-2.5 flex-wrap">
+          <button
+            type="button"
+            onClick={() => setDrawerOpen(true)}
+            className="inline-flex items-center gap-2 px-5 py-2 rounded-full bg-[#7D8669] hover:bg-[#5F684D] text-[#FCF9FC] text-xs sm:text-sm font-medium shadow-soft transition-all active:scale-95"
+          >
+            <SlidersHorizontal size={14} />
+            <span>Filter</span>
+            {activeCount > 0 && (
+              <span className="ml-0.5 w-4 h-4 rounded-full bg-[#FCF9FC] text-[#3A2A24] text-[10px] font-bold flex items-center justify-center">
+                {activeCount}
+              </span>
+            )}
+          </button>
+
+          {/* Desktop quick category chips */}
+          <div className="hidden lg:flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() => updateParam('category', 'all')}
+              className={`px-3.5 py-1.5 rounded-full text-xs font-medium border transition-colors ${
+                currentCategory === 'all'
+                  ? 'bg-[#ECE0EC] border-[#B86F66] text-[#3A2A24]'
+                  : 'bg-[#FCF9FC] border-[#E3D4D9] text-[#76605F] hover:border-[#D59E96]'
+              }`}
+            >
+              All
+            </button>
+            {categories.slice(0, 5).map((cat) => (
+              <button
+                key={cat.slug}
+                type="button"
+                onClick={() => updateParam('category', cat.slug)}
+                className={`px-3.5 py-1.5 rounded-full text-xs font-medium border transition-colors ${
+                  currentCategory === cat.slug
+                    ? 'bg-[#ECE0EC] border-[#B86F66] text-[#3A2A24]'
+                    : 'bg-[#FCF9FC] border-[#E3D4D9] text-[#76605F] hover:border-[#D59E96]'
+                }`}
+              >
+                {cat.name}
+              </button>
+            ))}
+          </div>
         </div>
 
-        {hasActiveFilters && (
-          <button
-            type="button"
-            onClick={handleReset}
-            className="inline-flex items-center gap-1.5 text-xs font-medium text-[#B02F5E] hover:text-[#12233F] transition-colors px-3 py-1.5 rounded-full bg-[#FFF4F3] border border-[#F5D5DB] hover:border-[#B02F5E]"
-          >
-            <RotateCcw size={12} />
-            <span>Clear Filters</span>
-          </button>
-        )}
+        {/* Sort pill */}
+        <div className="w-44 sm:w-52">
+          <CustomDropdown
+            options={sortOptions}
+            value={currentSort}
+            onChange={(val) => updateParam('sort', val)}
+          />
+        </div>
       </div>
 
-      {/* 3-Column Filter Controls Grid (Full width on mobile, 3 columns on tablet/desktop) */}
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4 relative z-10">
-        {/* A. Category Filter */}
-        <CustomDropdown
-          label="Category"
-          options={categoryOptions}
-          value={currentCategory}
-          onChange={(val) => updateParam('category', val)}
-        />
-
-        {/* B. Arrival Filter */}
-        <CustomDropdown
-          label="Arrivals"
-          options={arrivalOptions}
-          value={currentArrival}
-          onChange={(val) => updateParam('arrival', val)}
-        />
-
-        {/* C. Price Sorting */}
-        <CustomDropdown
-          label="Sort By"
-          options={sortOptions}
-          value={currentSort}
-          onChange={(val) => updateParam('sort', val)}
-        />
-      </div>
-
-      {/* Active Filter Badges */}
+      {/* Active filter pills */}
       {hasActiveFilters && (
-        <div className="flex flex-wrap items-center gap-2 mt-4 pt-3.5 border-t border-[#F5D5DB]/60">
-          <span className="text-[11px] text-[#7B5D69] font-medium mr-1">Active Filters:</span>
-
+        <div className="flex flex-wrap items-center gap-2 mt-3">
           {currentCategory !== 'all' && (
-            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs bg-[#FFF4F3] border border-[#F5D5DB] text-[#12233F]">
-              <span>Category: {categories.find((c) => c.slug === currentCategory)?.name || currentCategory}</span>
-              <button
-                type="button"
-                onClick={() => updateParam('category', 'all')}
-                className="hover:text-[#B02F5E] p-0.5"
-                aria-label="Remove category filter"
-              >
+            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs bg-[#FCF9FC] border border-[#E3D4D9] text-[#3A2A24]">
+              <span>{categories.find((c) => c.slug === currentCategory)?.name || currentCategory}</span>
+              <button type="button" onClick={() => updateParam('category', 'all')} className="hover:text-[#9A564E]" aria-label="Remove category filter">
                 <X size={12} />
               </button>
             </span>
           )}
-
           {currentArrival === 'new' && (
-            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs bg-[#FFF4F3] border border-[#F5D5DB] text-[#12233F]">
-              <Sparkles size={11} className="text-[#D9A441]" />
+            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs bg-[#FCF9FC] border border-[#E3D4D9] text-[#3A2A24]">
+              <Sparkles size={11} className="text-[#B58A63]" />
               <span>New Arrivals</span>
-              <button
-                type="button"
-                onClick={() => updateParam('arrival', 'all')}
-                className="hover:text-[#B02F5E] p-0.5"
-                aria-label="Remove arrival filter"
-              >
+              <button type="button" onClick={() => updateParam('arrival', 'all')} className="hover:text-[#9A564E]" aria-label="Remove arrival filter">
                 <X size={12} />
               </button>
             </span>
           )}
-
-          {currentSort !== 'newest' && currentSort !== 'recommended' && (
-            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs bg-[#FFF4F3] border border-[#F5D5DB] text-[#12233F]">
-              <span>
-                Sort:{' '}
-                {currentSort === 'priceLow'
-                  ? 'Price: Low to High'
-                  : currentSort === 'priceHigh'
-                  ? 'Price: High to Low'
-                  : currentSort}
-              </span>
-              <button
-                type="button"
-                onClick={() => updateParam('sort', 'newest')}
-                className="hover:text-[#B02F5E] p-0.5"
-                aria-label="Reset sort"
-              >
-                <X size={12} />
-              </button>
-            </span>
-          )}
-
           <button
             type="button"
             onClick={handleReset}
-            className="text-xs text-[#B02F5E] hover:underline ml-auto font-medium"
+            className="inline-flex items-center gap-1 text-xs text-[#B86F66] hover:text-[#9A564E] font-medium ml-1"
           >
-            Clear all
+            <RotateCcw size={11} /> Clear all
           </button>
         </div>
       )}
+
+      {/* Slide-in Filter Drawer (Mobile + Desktop full filters) */}
+      <AnimatePresence>
+        {drawerOpen && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            className="fixed inset-0 z-[70] bg-[#3A2A24]/40 backdrop-blur-xs flex justify-end"
+            onClick={() => setDrawerOpen(false)}
+          >
+            <motion.aside
+              initial={{ x: '100%' }}
+              animate={{ x: 0 }}
+              exit={{ x: '100%' }}
+              transition={{ type: 'spring', stiffness: 320, damping: 32 }}
+              onClick={(e) => e.stopPropagation()}
+              className="w-full max-w-sm h-full bg-[#F5ECF5] border-l border-[#E3D4D9] shadow-boutique flex flex-col"
+            >
+              <div className="flex items-center justify-between px-6 py-5 border-b border-dashed border-[#E3D4D9]">
+                <div>
+                  <span className="font-script text-xl text-[#B86F66] block leading-none">Refine</span>
+                  <h3 className="font-display font-bold text-2xl text-[#3A2A24]">Filter &amp; Sort</h3>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setDrawerOpen(false)}
+                  className="p-2 rounded-full hover:bg-[#ECE0EC] text-[#3A2A24]"
+                  aria-label="Close filters"
+                >
+                  <X size={19} />
+                </button>
+              </div>
+
+              <div className="flex-1 overflow-y-auto p-6 space-y-6">
+                <div>
+                  <CustomDropdown
+                    label="Category"
+                    options={categoryOptions}
+                    value={currentCategory}
+                    onChange={(val) => {
+                      updateParam('category', val);
+                      setDrawerOpen(false);
+                    }}
+                  />
+                </div>
+                <div>
+                  <CustomDropdown
+                    label="Collection"
+                    options={arrivalOptions}
+                    value={currentArrival}
+                    onChange={(val) => {
+                      updateParam('arrival', val);
+                      setDrawerOpen(false);
+                    }}
+                  />
+                </div>
+                <div>
+                  <CustomDropdown
+                    label="Sort By"
+                    options={sortOptions}
+                    value={currentSort}
+                    onChange={(val) => {
+                      updateParam('sort', val);
+                      setDrawerOpen(false);
+                    }}
+                  />
+                </div>
+              </div>
+
+              <div className="p-5 border-t border-dashed border-[#E3D4D9] flex items-center gap-3 bg-[#FCF9FC]">
+                <button
+                  type="button"
+                  onClick={handleReset}
+                  className="btn-secondary flex-1 py-2.5 text-xs"
+                >
+                  Reset
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setDrawerOpen(false)}
+                  className="btn-stitched flex-1 py-2.5 text-xs"
+                >
+                  View Results
+                </button>
+              </div>
+            </motion.aside>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </div>
   );
 }

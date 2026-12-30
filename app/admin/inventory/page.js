@@ -163,10 +163,10 @@ export default function AdminInventoryPage() {
 
   function ProductStockTable({ list }) {
     return (
-      <div className="overflow-x-auto w-full my-2 rounded-lg border border-[#F5D5DB] bg-white shadow-xs">
+      <div className="overflow-x-auto w-full my-2 rounded-lg border border-[#E3D4D9] bg-white shadow-xs">
         <table className="w-full text-sm min-w-[680px]">
           <thead>
-            <tr className="text-left border-b border-[#F5D5DB] bg-[#FFF4F3] text-[#7B5D69] text-xs uppercase tracking-wider font-semibold">
+            <tr className="text-left border-b border-[#E3D4D9] bg-[#F5ECF5] text-[#76605F] text-xs uppercase tracking-wider font-semibold">
               <th className="p-3 w-16">Image</th>
               <th className="p-3">Product</th>
               <th className="p-3">Product SKU</th>
@@ -177,7 +177,7 @@ export default function AdminInventoryPage() {
               <th className="p-3 text-right">Action</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-[#F5D5DB]/60">
+          <tbody className="divide-y divide-[#E3D4D9]/60">
             {list.flatMap((p) =>
               p.variants.flatMap((v) =>
                 v.sizes.map((s) => {
@@ -185,13 +185,13 @@ export default function AdminInventoryPage() {
                   const value = edits[key] !== undefined ? edits[key] : s.stock;
                   const img = variantImage(p, v);
                   return (
-                    <tr key={key} className="hover:bg-[#FFF4F3]/30 transition-colors">
+                    <tr key={key} className="hover:bg-[#F5ECF5]/30 transition-colors">
                       <td className="p-3">
                         {img ? (
                           <button
                             type="button"
                             onClick={() => setZoomImage({ src: img, alt: `${p.name} - ${v.color}` })}
-                            className="block w-11 h-11 rounded-md overflow-hidden border border-[#F5D5DB] hover:opacity-80 transition-opacity"
+                            className="block w-11 h-11 rounded-md overflow-hidden border border-[#E3D4D9] hover:opacity-80 transition-opacity"
                             title="Click to zoom"
                           >
                             {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -202,30 +202,30 @@ export default function AdminInventoryPage() {
                             />
                           </button>
                         ) : (
-                          <div className="w-11 h-11 rounded-md bg-[#FFF4F3] flex items-center justify-center text-[10px] text-[#7B5D69]">
+                          <div className="w-11 h-11 rounded-md bg-[#F5ECF5] flex items-center justify-center text-[10px] text-[#76605F]">
                             No img
                           </div>
                         )}
                       </td>
-                      <td className="p-3 font-medium text-[#12233F]">
+                      <td className="p-3 font-medium text-[#3A2A24]">
                         <Link
                           href={`/product/${p.slug || p._id}`}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="hover:text-[#B02F5E] hover:underline"
+                          className="hover:text-[#B86F66] hover:underline"
                         >
                           {p.name}
                         </Link>
                       </td>
-                      <td className="p-3 text-xs text-[#7B5D69]">{p.sku || '—'}</td>
-                      <td className="p-3 text-xs text-[#12233F] font-medium">{v.color}</td>
-                      <td className="p-3 text-xs text-[#12233F] font-semibold">{s.size}</td>
-                      <td className="p-3 text-xs text-[#7B5D69]">{s.sku || '—'}</td>
+                      <td className="p-3 text-xs text-[#76605F]">{p.sku || '—'}</td>
+                      <td className="p-3 text-xs text-[#3A2A24] font-medium">{v.color}</td>
+                      <td className="p-3 text-xs text-[#3A2A24] font-semibold">{s.size}</td>
+                      <td className="p-3 text-xs text-[#76605F]">{s.sku || '—'}</td>
                       <td className="p-3">
                         <input
                           type="number"
-                          className={`w-20 border rounded-md px-2.5 py-1 text-sm bg-white outline-none focus:border-[#B02F5E] transition-colors ${
-                            value <= 5 ? 'border-[#B02F5E] text-[#B02F5E] font-semibold' : 'border-[#F5D5DB] text-[#12233F]'
+                          className={`w-20 border rounded-md px-2.5 py-1 text-sm bg-white outline-none focus:border-[#B86F66] transition-colors ${
+                            value <= 5 ? 'border-[#B86F66] text-[#B86F66] font-semibold' : 'border-[#E3D4D9] text-[#3A2A24]'
                           }`}
                           value={value}
                           onChange={(e) => setStock(p._id, v._id, s.size, e.target.value)}
@@ -234,7 +234,7 @@ export default function AdminInventoryPage() {
                       <td className="p-3 text-right">
                         <button
                           onClick={() => saveRow(p, v, s)}
-                          className="p-1.5 rounded-md hover:bg-[#FFF4F3] text-[#B02F5E] hover:text-[#12233F] transition-colors"
+                          className="p-1.5 rounded-md hover:bg-[#F5ECF5] text-[#B86F66] hover:text-[#3A2A24] transition-colors"
                           title="Save stock"
                         >
                           <Save size={16} />
@@ -253,20 +253,20 @@ export default function AdminInventoryPage() {
 
   return (
     <div className="w-full max-w-full overflow-hidden">
-      <h1 className="font-display text-2xl font-bold text-[#12233F] mb-5">Inventory</h1>
+      <h1 className="font-display text-2xl font-bold text-[#3A2A24] mb-5">Inventory</h1>
 
       {/* Filters */}
       <div className="flex flex-wrap gap-3 mb-4">
         <div className="relative flex-1 min-w-[220px]">
-          <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-[#7B5D69]" />
+          <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-[#76605F]" />
           <input
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Search by product name or SKU..."
-            className="w-full pl-9 pr-8 py-2 text-sm rounded-lg border border-[#F5D5DB] bg-white text-[#171717] outline-none focus:border-[#B02F5E]"
+            className="w-full pl-9 pr-8 py-2 text-sm rounded-lg border border-[#E3D4D9] bg-white text-[#171717] outline-none focus:border-[#B86F66]"
           />
           {search && (
-            <button onClick={() => setSearch('')} className="absolute right-2 top-1/2 -translate-y-1/2 text-[#7B5D69]">
+            <button onClick={() => setSearch('')} className="absolute right-2 top-1/2 -translate-y-1/2 text-[#76605F]">
               <X size={14} />
             </button>
           )}
@@ -275,7 +275,7 @@ export default function AdminInventoryPage() {
         <select
           value={categoryFilter}
           onChange={(e) => setCategoryFilter(e.target.value)}
-          className="px-3 py-2 text-sm rounded-lg border border-[#F5D5DB] bg-white text-[#171717] outline-none focus:border-[#B02F5E]"
+          className="px-3 py-2 text-sm rounded-lg border border-[#E3D4D9] bg-white text-[#171717] outline-none focus:border-[#B86F66]"
         >
           <option value="all">All Categories</option>
           {categories.filter((c) => !c.parent).map((parent) => (
@@ -299,19 +299,19 @@ export default function AdminInventoryPage() {
             .map((parent) => (
               <div
                 key={parent._id}
-                className="px-3 py-2 rounded-lg text-xs border border-[#F5D5DB] bg-white shadow-xs"
+                className="px-3 py-2 rounded-lg text-xs border border-[#E3D4D9] bg-white shadow-xs"
               >
-                <span className="font-semibold text-[#12233F]">{parent.name}</span>
-                <span className="text-[#7B5D69]"> — {categoryCounts.total[parent._id] || 0} products</span>
+                <span className="font-semibold text-[#3A2A24]">{parent.name}</span>
+                <span className="text-[#76605F]"> — {categoryCounts.total[parent._id] || 0} products</span>
               </div>
             ))}
         </div>
       )}
 
       {loading ? (
-        <p className="text-[#7B5D69]">Loading...</p>
+        <p className="text-[#76605F]">Loading...</p>
       ) : grouped.length === 0 ? (
-        <p className="text-center text-[#7B5D69] py-10">No products match your filters.</p>
+        <p className="text-center text-[#76605F] py-10">No products match your filters.</p>
       ) : (
         <div className="space-y-4">
           {grouped.map(({ parent, directProducts, childGroups }) => {
@@ -323,16 +323,16 @@ export default function AdminInventoryPage() {
               directProducts.length + childGroups.reduce((sum, g) => sum + g.products.length, 0);
 
             return (
-              <div key={parent._id} className="rounded-xl border border-[#F5D5DB] bg-white overflow-hidden shadow-xs">
+              <div key={parent._id} className="rounded-xl border border-[#E3D4D9] bg-white overflow-hidden shadow-xs">
                 <button
                   onClick={() => toggleCollapse(parent._id)}
-                  className="w-full flex items-center justify-between p-3.5 bg-[#FFF4F3]/50 hover:bg-[#FFF4F3] transition-colors"
+                  className="w-full flex items-center justify-between p-3.5 bg-[#F5ECF5]/50 hover:bg-[#F5ECF5] transition-colors"
                 >
-                  <span className="flex items-center gap-2 font-display font-bold text-[#12233F]">
+                  <span className="flex items-center gap-2 font-display font-bold text-[#3A2A24]">
                     {isCollapsed ? <ChevronRight size={16} /> : <ChevronDown size={16} />}
                     {parent.name}
                   </span>
-                  <span className="text-xs text-[#7B5D69]">
+                  <span className="text-xs text-[#76605F]">
                     {parentProductCount} products &middot; {parentStock} units in stock
                   </span>
                 </button>
@@ -341,7 +341,7 @@ export default function AdminInventoryPage() {
                   <div className="p-3 sm:p-4 overflow-hidden">
                     {directProducts.length > 0 && (
                       <div className="mb-4">
-                        <p className="text-xs font-semibold text-[#7B5D69] mb-1.5 uppercase tracking-wider">Uncategorized within {parent.name}</p>
+                        <p className="text-xs font-semibold text-[#76605F] mb-1.5 uppercase tracking-wider">Uncategorized within {parent.name}</p>
                         <ProductStockTable list={directProducts} />
                       </div>
                     )}
@@ -351,8 +351,8 @@ export default function AdminInventoryPage() {
                       return (
                         <div key={category._id} className="mb-4 last:mb-0">
                           <div className="flex items-center justify-between mb-1.5">
-                            <p className="text-sm font-semibold text-[#12233F]">{category.name}</p>
-                            <p className="text-xs text-[#7B5D69]">
+                            <p className="text-sm font-semibold text-[#3A2A24]">{category.name}</p>
+                            <p className="text-xs text-[#76605F]">
                               {childProducts.length} products &middot; {childStock} units in stock
                             </p>
                           </div>

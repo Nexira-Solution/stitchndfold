@@ -111,14 +111,14 @@ export async function generateMetadata({ params, searchParams }) {
     const data = await getCategoryPageData(slug, apiSort, flag, page);
     if (!data) return {};
     return {
-      title: `${buildHeading(flag, data.category.name)} | Jai Womens World`,
+      title: `${buildHeading(flag, data.category.name)} | Stitch & Fold`,
       description:
         data.category.description ||
-        `Shop elegant ${data.category.name} from Jai Womens World boutique, Tiruvannamalai. Quality fabrics, stylish silhouettes, and fast shipping.`,
+        `Shop elegant ${data.category.name} from Stitch & Fold boutique, Chennai. Quality fabrics, stylish silhouettes, and fast shipping.`,
     };
   } catch {
     return {
-      title: 'Collection | Jai Womens World',
+      title: 'Collection | Stitch & Fold',
     };
   }
 }
@@ -149,51 +149,51 @@ export default async function CategoryPage({ params, searchParams }) {
   }
 
   return (
-    <div className="bg-[#FFF4F3] min-h-screen py-8 sm:py-14">
+    <div className="bg-[#F5ECF5] min-h-screen py-8 sm:py-14">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         
         {/* Breadcrumb Navigation */}
-        <nav className="flex items-center gap-1.5 text-xs text-[#7B5D69] mb-6 font-light">
-          <Link href="/" className="hover:text-[#12233F] transition-colors">Home</Link>
-          <ChevronRight size={12} className="text-[#F5D5DB]" />
-          <Link href="/products" className="hover:text-[#12233F] transition-colors">Collections</Link>
+        <nav className="flex items-center gap-1.5 text-xs text-[#76605F] mb-6 font-light">
+          <Link href="/" className="hover:text-[#3A2A24] transition-colors">Home</Link>
+          <ChevronRight size={12} className="text-[#E3D4D9]" />
+          <Link href="/products" className="hover:text-[#3A2A24] transition-colors">Collections</Link>
           {category.parent && (
             <>
-              <ChevronRight size={12} className="text-[#F5D5DB]" />
-              <Link href={`/category/${category.parent.slug}`} className="hover:text-[#12233F] transition-colors">
+              <ChevronRight size={12} className="text-[#E3D4D9]" />
+              <Link href={`/category/${category.parent.slug}`} className="hover:text-[#3A2A24] transition-colors">
                 {category.parent.name}
               </Link>
             </>
           )}
-          <ChevronRight size={12} className="text-[#F5D5DB]" />
-          <span className="text-[#12233F] font-medium">{category.name}</span>
+          <ChevronRight size={12} className="text-[#E3D4D9]" />
+          <span className="text-[#3A2A24] font-medium">{category.name}</span>
         </nav>
 
         {/* Category Hero Banner */}
-        <div className="mb-10 p-6 sm:p-10 rounded-xl bg-white border border-[#F5D5DB] shadow-card flex flex-col md:flex-row md:items-center justify-between gap-6">
+        <div className="mb-10 p-6 sm:p-10 rounded-xl bg-white border border-[#E3D4D9] shadow-card flex flex-col md:flex-row md:items-center justify-between gap-6">
           <div className="space-y-2 max-w-2xl">
-            <div className="inline-flex items-center gap-1.5 text-[10.5px] uppercase tracking-[0.22em] font-semibold text-[#B02F5E]">
-              <Sparkles size={12} className="text-[#D9A441]" />
+            <div className="inline-flex items-center gap-1.5 text-[10.5px] uppercase tracking-[0.22em] font-semibold text-[#B86F66]">
+              <Sparkles size={12} className="text-[#B58A63]" />
               Boutique Collection
             </div>
-            <h1 className="font-display text-3xl sm:text-4xl lg:text-5xl font-semibold text-[#12233F] tracking-tight">
+            <h1 className="font-display text-3xl sm:text-4xl lg:text-5xl font-semibold text-[#3A2A24] tracking-tight">
               {heading}
             </h1>
-            <p className="text-xs sm:text-sm text-[#7B5D69] font-light leading-relaxed">
+            <p className="text-xs sm:text-sm text-[#76605F] font-light leading-relaxed">
               {category.description ||
                 `Discover our exclusive range of ${category.name}, designed with high-grade fabrics, beautiful drapes, and modern sensibilities.`}
             </p>
           </div>
 
-          <div className="text-xs text-[#7B5D69] bg-[#FFF4F3] px-4 py-2 rounded-full border border-[#F5D5DB] shrink-0 self-start md:self-center">
-            <strong className="text-[#12233F] font-semibold">{total}</strong> {total === 1 ? 'Design' : 'Designs'} Available
+          <div className="text-xs text-[#76605F] bg-[#F5ECF5] px-4 py-2 rounded-full border border-[#E3D4D9] shrink-0 self-start md:self-center">
+            <strong className="text-[#3A2A24] font-semibold">{total}</strong> {total === 1 ? 'Design' : 'Designs'} Available
           </div>
         </div>
 
         {/* Subcategories (if any) */}
         {subcategories.length > 0 && (
           <div className="mb-10">
-            <h3 className="text-xs uppercase tracking-widest text-[#7B5D69] font-medium mb-3">
+            <h3 className="text-xs uppercase tracking-widest text-[#76605F] font-medium mb-3">
               Explore Subcategories
             </h3>
             <div className="flex gap-4 overflow-x-auto no-scrollbar pb-2">
@@ -202,14 +202,14 @@ export default async function CategoryPage({ params, searchParams }) {
                   key={sub._id}
                   href={`/category/${sub.slug}`}
                   prefetch={false}
-                  className="shrink-0 flex items-center gap-3 px-4 py-2.5 rounded-lg bg-white border border-[#F5D5DB] hover:border-[#B02F5E] transition-all group"
+                  className="shrink-0 flex items-center gap-3 px-4 py-2.5 rounded-lg bg-white border border-[#E3D4D9] hover:border-[#B86F66] transition-all group"
                 >
                   {sub.image && (
-                    <div className="w-8 h-8 rounded-full overflow-hidden bg-[#FCE4E8] shrink-0">
+                    <div className="w-8 h-8 rounded-full overflow-hidden bg-[#ECE0EC] shrink-0">
                       <img src={sub.image} alt={sub.name} className="w-full h-full object-cover" />
                     </div>
                   )}
-                  <span className="text-xs font-medium text-[#12233F] group-hover:text-[#B02F5E] transition-colors">
+                  <span className="text-xs font-medium text-[#3A2A24] group-hover:text-[#B86F66] transition-colors">
                     {sub.name}
                   </span>
                 </Link>
@@ -223,15 +223,15 @@ export default async function CategoryPage({ params, searchParams }) {
 
         {/* Products Grid */}
         {cards.length === 0 ? (
-          <div className="py-20 text-center bg-white rounded-lg border border-[#F5D5DB] p-8 max-w-lg mx-auto">
-            <PackageOpen size={36} className="mx-auto text-[#B02F5E]/60 mb-3" />
-            <h3 className="font-display text-lg font-semibold text-[#12233F]">No products in this category yet</h3>
-            <p className="text-xs text-[#7B5D69] mt-1 font-light">
+          <div className="py-20 text-center bg-white rounded-lg border border-[#E3D4D9] p-8 max-w-lg mx-auto">
+            <PackageOpen size={36} className="mx-auto text-[#B86F66]/60 mb-3" />
+            <h3 className="font-display text-lg font-semibold text-[#3A2A24]">No products in this category yet</h3>
+            <p className="text-xs text-[#76605F] mt-1 font-light">
               We are adding new stock to this section weekly. Explore other collections in the meantime.
             </p>
             <Link
               href="/products"
-              className="mt-6 inline-block px-6 py-2.5 rounded bg-[#12233F] text-white text-xs uppercase tracking-wider font-medium hover:bg-[#B02F5E] transition-colors"
+              className="mt-6 inline-block px-6 py-2.5 rounded bg-[#3A2A24] text-white text-xs uppercase tracking-wider font-medium hover:bg-[#B86F66] transition-colors"
             >
               Browse All Collections
             </Link>
@@ -251,19 +251,19 @@ export default async function CategoryPage({ params, searchParams }) {
               <Link
                 href={pageHref(page - 1)}
                 prefetch={false}
-                className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded bg-white border border-[#F5D5DB] text-[#12233F] hover:border-[#B02F5E] hover:text-[#B02F5E] transition-colors shadow-xs"
+                className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded bg-white border border-[#E3D4D9] text-[#3A2A24] hover:border-[#B86F66] hover:text-[#B86F66] transition-colors shadow-xs"
               >
                 <ArrowLeft size={13} />
                 <span>Previous</span>
               </Link>
             ) : (
-              <span className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded bg-[#F5D5DB]/40 border border-transparent text-[#7B5D69]/40 cursor-not-allowed">
+              <span className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded bg-[#E3D4D9]/40 border border-transparent text-[#76605F]/40 cursor-not-allowed">
                 <ArrowLeft size={13} />
                 <span>Previous</span>
               </span>
             )}
 
-            <span className="text-xs text-[#7B5D69] px-3 font-normal">
+            <span className="text-xs text-[#76605F] px-3 font-normal">
               Page {page} of {totalPages}
             </span>
 
@@ -271,13 +271,13 @@ export default async function CategoryPage({ params, searchParams }) {
               <Link
                 href={pageHref(page + 1)}
                 prefetch={false}
-                className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded bg-white border border-[#F5D5DB] text-[#12233F] hover:border-[#B02F5E] hover:text-[#B02F5E] transition-colors shadow-xs"
+                className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded bg-white border border-[#E3D4D9] text-[#3A2A24] hover:border-[#B86F66] hover:text-[#B86F66] transition-colors shadow-xs"
               >
                 <span>Next</span>
                 <ArrowRight size={13} />
               </Link>
             ) : (
-              <span className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded bg-[#F5D5DB]/40 border border-transparent text-[#7B5D69]/40 cursor-not-allowed">
+              <span className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded bg-[#E3D4D9]/40 border border-transparent text-[#76605F]/40 cursor-not-allowed">
                 <span>Next</span>
                 <ArrowRight size={13} />
               </span>

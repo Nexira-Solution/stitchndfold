@@ -5,34 +5,40 @@ import Link from 'next/link';
 import Image from 'next/image';
 import { usePathname, useRouter } from 'next/navigation';
 import {
-  LayoutDashboard, Package, ListTree, ShoppingCart, Boxes, Image as ImageIcon, Sparkles,
-  Clapperboard, Star, Ticket, Layers, FileBarChart, Settings as SettingsIcon, Menu, X, LogOut, Ruler
+  LayoutDashboard,
+  Package,
+  ListTree,
+  ShoppingCart,
+  Boxes,
+  Image as ImageIcon,
+  Sparkles,
+  Clapperboard,
+  Star,
+  Ticket,
+  Layers,
+  FileBarChart,
+  Settings as SettingsIcon,
+  Menu,
+  X,
+  LogOut,
+  Ruler,
+  ExternalLink,
 } from 'lucide-react';
 
-// Admin theme tokens matching Jai Womens World Brand Palette:
-// Main background: #FFF4F3
-// Sidebar background: #12233F
-// Primary buttons: #12233F
-// Accent: #B02F5E
-// Card background: #FFFFFF
-// Main text: #171717
-// Secondary text: #7B5D69
-// Borders: #F5D5DB
-
-const INK = '#171717';
-const INK_SOFT = '#7B5D69';
-const SIDEBAR_BG = '#12233F';
-const SIDEBAR_HOVER = '#1D3358';
-const ACCENT = '#B02F5E';
-const BLUSH = '#F4A7BA';
-const LINE = '#F5D5DB';
-const PAPER = '#FFF4F3';
+// Stitch & Fold Admin Boutique Palette
+const INK = '#3A2A24';
+const SIDEBAR_BG = '#3A2A24';
+const SIDEBAR_HOVER = '#4E3A32';
+const ACCENT = '#B86F66';
+const SOFT_ROSE = '#D59E96';
+const LINE = '#E3D4D9';
+const PAPER = '#F5ECF5';
 
 const NAV = [
   { href: '/admin',            label: 'Dashboard',     icon: LayoutDashboard },
-  { href: '/admin/products',     label: 'Products',      icon: Package },
-  { href: '/admin/categories',   label: 'Categories',    icon: ListTree },
-  { href: '/admin/size-charts',  label: 'Size Chart',    icon: Ruler },
+  { href: '/admin/products',   label: 'Products',      icon: Package },
+  { href: '/admin/categories', label: 'Categories',    icon: ListTree },
+  { href: '/admin/size-charts',label: 'Size Chart',    icon: Ruler },
   { href: '/admin/orders',     label: 'Orders',        icon: ShoppingCart },
   { href: '/admin/inventory',  label: 'Inventory',     icon: Boxes },
   { href: '/admin/combos',     label: 'Combo Offers',  icon: Layers },
@@ -61,44 +67,43 @@ export default function AdminShell({ admin, children }) {
       {open && (
         <div
           className="fixed inset-0 z-40 lg:hidden"
-          style={{ background: 'rgba(18, 35, 63, 0.6)', backdropFilter: 'blur(2px)' }}
+          style={{ background: 'rgba(70, 41, 35, 0.5)', backdropFilter: 'blur(2px)' }}
           onClick={() => setOpen(false)}
         />
       )}
 
-      {/* Sidebar - Fixed on desktop, slide-out drawer on mobile */}
+      {/* Fixed Boutique Operations Sidebar */}
       <aside
-        className={`fixed z-50 inset-y-0 left-0 w-64 h-screen transform transition-transform duration-300 lg:translate-x-0 flex flex-col ${
+        className={`fixed z-50 inset-y-0 left-0 w-64 h-screen transform transition-transform duration-300 lg:translate-x-0 flex flex-col shadow-boutique ${
           open ? 'translate-x-0' : '-translate-x-full'
         }`}
         style={{
           background: SIDEBAR_BG,
-          borderRight: `1px solid rgba(233, 223, 217, 0.12)`,
+          borderRight: '1px solid rgba(235, 209, 197, 0.14)',
         }}
       >
-        {/* Sidebar header */}
         <div
-          className="flex items-center justify-between px-5 py-4.5 border-b shrink-0"
-          style={{ borderColor: 'rgba(233, 223, 217, 0.12)' }}
+          className="flex items-center justify-between px-5 py-4 border-b border-dashed shrink-0"
+          style={{ borderColor: 'rgba(217, 155, 153, 0.25)' }}
         >
           <div className="flex items-center gap-3">
-            <div className="relative w-9 h-9 rounded-full overflow-hidden bg-white/10 p-0.5 border border-[#D9A441]/40 shrink-0">
-              <Image src="/Jai-logo.jpeg" alt="Jai Womens World" fill className="object-cover" />
+            <div className="relative w-10 h-10 rounded-full overflow-hidden bg-white p-0.5 border border-[#B58A63]/60 shrink-0">
+              <Image src="/logo.png" alt="Stitch & Fold" fill sizes="40px" className="object-contain p-0.5" />
             </div>
             <div className="flex flex-col leading-tight">
-              <span className="font-display font-semibold text-base text-white">
-                Jai Womens World
+              <span className="font-display font-bold text-lg text-[#F5ECF5]">
+                Stitch &amp; Fold
               </span>
               <span
                 className="text-[9.5px] tracking-[0.2em] uppercase mt-0.5"
-                style={{ color: BLUSH }}
+                style={{ color: SOFT_ROSE }}
               >
-                Administration
+                Boutique Studio
               </span>
             </div>
           </div>
           <button
-            className="lg:hidden text-white/60 hover:text-white"
+            className="lg:hidden text-[#F5ECF5]/60 hover:text-white"
             onClick={() => setOpen(false)}
             aria-label="Close menu"
           >
@@ -106,7 +111,6 @@ export default function AdminShell({ admin, children }) {
           </button>
         </div>
 
-        {/* Nav links */}
         <nav className="p-3 space-y-1 flex-1 overflow-y-auto no-scrollbar">
           {NAV.map(({ href, label, icon: Icon }) => {
             const active = pathname === href || (href !== '/admin' && pathname.startsWith(href));
@@ -115,72 +119,83 @@ export default function AdminShell({ admin, children }) {
                 key={href}
                 href={href}
                 onClick={() => setOpen(false)}
-                className="flex items-center gap-3 px-3.5 py-2.5 text-xs font-medium rounded transition-colors"
+                className="flex items-center gap-3 px-3.5 py-2.5 text-xs font-medium rounded-full transition-colors"
                 style={{
                   background: active ? ACCENT : 'transparent',
-                  color: active ? '#FFFFFF' : '#F5D5DB',
+                  color: active ? '#FCF9FC' : '#EDE2E6',
+                  border: active ? '1px dashed rgba(255,245,239,0.5)' : '1px solid transparent',
                 }}
                 onMouseEnter={(e) => {
                   if (!active) {
                     e.currentTarget.style.background = SIDEBAR_HOVER;
-                    e.currentTarget.style.color = '#FFFFFF';
+                    e.currentTarget.style.color = '#FCF9FC';
                   }
                 }}
                 onMouseLeave={(e) => {
                   if (!active) {
                     e.currentTarget.style.background = 'transparent';
-                    e.currentTarget.style.color = '#F5D5DB';
+                    e.currentTarget.style.color = '#EDE2E6';
                   }
                 }}
               >
-                <Icon size={16} strokeWidth={active ? 2 : 1.75} />
+                <Icon size={16} strokeWidth={active ? 2 : 1.7} />
                 <span className="tracking-wide">{label}</span>
               </Link>
             );
           })}
 
-          <div className="my-3 border-t" style={{ borderColor: 'rgba(233, 223, 217, 0.12)' }} />
+          <div className="my-3 border-t border-dashed" style={{ borderColor: 'rgba(217, 155, 153, 0.25)' }} />
 
-          {/* Logout */}
+          <Link
+            href="/"
+            target="_blank"
+            className="flex items-center gap-3 px-3.5 py-2 text-xs font-medium rounded-full text-[#DFD1BF] hover:bg-[#4E3A32] transition-colors"
+          >
+            <ExternalLink size={15} />
+            <span>View Storefront</span>
+          </Link>
+
           <button
             onClick={logout}
-            className="flex items-center gap-3 px-3.5 py-2.5 text-xs font-medium w-full rounded transition-colors text-[#F4A7BA] hover:bg-[#1D3358] hover:text-white"
+            className="flex items-center gap-3 px-3.5 py-2.5 text-xs font-medium w-full rounded-full transition-colors text-[#D59E96] hover:bg-[#4E3A32] hover:text-white"
           >
             <LogOut size={16} />
             <span className="tracking-wide">Sign Out</span>
           </button>
         </nav>
+
+        {admin?.email && (
+          <div className="px-5 py-3 border-t border-dashed border-[#D59E96]/20 text-[11px] text-[#EDE2E6]/75 truncate">
+            {admin.email}
+          </div>
+        )}
       </aside>
 
-      {/* Main content area - offset by lg:pl-64 to accommodate fixed sidebar */}
+      {/* Main Content Area */}
       <div className="flex-1 min-w-0 flex flex-col lg:pl-64">
-        {/* Mobile topbar */}
         <header
-          className="lg:hidden sticky top-0 z-30 flex items-center justify-between px-4 py-3 border-b shadow-xs"
-          style={{
-            background: '#FFFFFF',
-            borderColor: LINE,
-          }}
+          className="lg:hidden sticky top-0 z-30 flex items-center justify-between px-4 py-3 border-b shadow-soft"
+          style={{ background: '#FCF9FC', borderColor: LINE }}
         >
           <div className="flex items-center gap-3">
             <button
               onClick={() => setOpen(true)}
-              className="text-[#12233F] p-1 rounded hover:bg-black/5"
+              className="text-[#3A2A24] p-1.5 rounded-full hover:bg-[#ECE0EC]"
               aria-label="Open menu"
             >
-              <Menu size={22} />
+              <Menu size={21} />
             </button>
-            <span className="font-display font-semibold text-base text-[#12233F]">
-              Jai Womens World Admin
+            <span className="font-display font-bold text-lg text-[#3A2A24]">
+              Stitch &amp; Fold Studio
             </span>
           </div>
 
-          <div className="relative w-8 h-8 rounded-full overflow-hidden border border-[#F5D5DB]">
-            <Image src="/Jai-logo.jpeg" alt="Jai Womens World" fill className="object-cover" />
+          <div className="relative w-9 h-9 rounded-full overflow-hidden border border-[#E3D4D9] bg-white">
+            <Image src="/logo.png" alt="Stitch & Fold" fill sizes="36px" className="object-contain p-0.5" />
           </div>
         </header>
 
-        <main className="p-4 sm:p-6 lg:p-8 max-w-7xl w-full flex-1" style={{ color: INK }}>
+        <main className="admin-theme p-4 sm:p-6 lg:p-8 max-w-7xl w-full flex-1" style={{ color: INK }}>
           {children}
         </main>
       </div>

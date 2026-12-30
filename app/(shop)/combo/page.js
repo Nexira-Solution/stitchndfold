@@ -17,44 +17,44 @@ async function getCombos() {
 }
 
 export const metadata = {
-  title: 'Combo Offers & Multi-Packs | Jai Womens World',
+  title: 'Combo Offers & Multi-Packs | Stitch & Fold',
   description:
-    'Discover curated combo sets and multi-pack offers on kurtis and women clothing from Jai Womens World, Tiruvannamalai.',
+    'Discover curated combo sets and multi-pack offers on kurtis and women clothing from Stitch & Fold, Chennai.',
 };
 
 export default async function CombosPage() {
   const combos = await getCombos();
 
   return (
-    <div className="bg-[#FFF4F3] min-h-screen py-10 sm:py-16">
+    <div className="bg-[#F5ECF5] min-h-screen py-10 sm:py-16">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         
         {/* Header */}
         <div className="mb-12 text-center max-w-2xl mx-auto">
-          <div className="inline-flex items-center gap-1.5 text-[10.5px] uppercase tracking-[0.22em] font-semibold text-[#B02F5E] mb-2">
-            <Sparkles size={12} className="text-[#D9A441]" />
+          <div className="inline-flex items-center gap-1.5 text-[10.5px] uppercase tracking-[0.22em] font-semibold text-[#B86F66] mb-2">
+            <Sparkles size={12} className="text-[#B58A63]" />
             Beautifully Paired
           </div>
-          <h1 className="font-display text-3xl sm:text-5xl font-semibold text-[#12233F] tracking-tight">
+          <h1 className="font-display text-3xl sm:text-5xl font-semibold text-[#3A2A24] tracking-tight">
             Boutique Combo Sets
           </h1>
-          <div className="w-10 h-0.5 bg-[#D9A441] mx-auto my-3" />
-          <p className="text-xs sm:text-sm text-[#7B5D69] font-light leading-relaxed">
+          <div className="w-10 h-0.5 bg-[#B58A63] mx-auto my-3" />
+          <p className="text-xs sm:text-sm text-[#76605F] font-light leading-relaxed">
             Buy together and save more. Explore our curated multi-piece collections and color packs tailored for maximum versatility.
           </p>
         </div>
 
         {/* Empty State */}
         {combos.length === 0 ? (
-          <div className="py-20 text-center bg-white rounded-xl border border-[#F5D5DB] p-8 max-w-lg mx-auto shadow-card">
-            <PackageOpen size={36} className="mx-auto text-[#B02F5E]/60 mb-3" />
-            <h3 className="font-display text-xl font-semibold text-[#12233F]">No Active Combo Sets</h3>
-            <p className="text-xs text-[#7B5D69] mt-1 font-light">
+          <div className="py-20 text-center bg-white rounded-xl border border-[#E3D4D9] p-8 max-w-lg mx-auto shadow-card">
+            <PackageOpen size={36} className="mx-auto text-[#B86F66]/60 mb-3" />
+            <h3 className="font-display text-xl font-semibold text-[#3A2A24]">No Active Combo Sets</h3>
+            <p className="text-xs text-[#76605F] mt-1 font-light">
               We are assembling new seasonal combo offers. Please check back shortly.
             </p>
             <Link
               href="/products"
-              className="mt-6 inline-flex items-center gap-2 px-8 py-3.5 rounded bg-[#12233F] hover:bg-[#B02F5E] text-white text-xs uppercase tracking-[0.16em] font-medium transition-all shadow-boutique"
+              className="mt-6 inline-flex items-center gap-2 px-8 py-3.5 rounded bg-[#3A2A24] hover:bg-[#B86F66] text-white text-xs uppercase tracking-[0.16em] font-medium transition-all shadow-boutique"
             >
               <span>Explore All Kurtis</span>
               <ArrowRight size={14} />
@@ -79,9 +79,9 @@ export default async function CombosPage() {
                 <Link
                   key={c._id}
                   href={`/combo/${c.slug}`}
-                  className="group relative flex flex-col bg-white rounded-lg overflow-hidden border border-[#F5D5DB] hover:border-[#F4A7BA] hover:shadow-card transition-all"
+                  className="group relative flex flex-col bg-white rounded-lg overflow-hidden border border-[#E3D4D9] hover:border-[#D59E96] hover:shadow-card transition-all"
                 >
-                  <div className="relative w-full aspect-[4/5] overflow-hidden bg-[#FCE4E8]/60">
+                  <div className="relative w-full aspect-[4/5] overflow-hidden bg-[#ECE0EC]/60">
                     {cover ? (
                       <img
                         src={cover}
@@ -91,17 +91,17 @@ export default async function CombosPage() {
                         className="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
                       />
                     ) : (
-                      <div className="w-full h-full bg-[#F5D5DB]" />
+                      <div className="w-full h-full bg-[#E3D4D9]" />
                     )}
 
                     {pct > 0 && (
-                      <div className="absolute top-3 left-3 bg-[#D9A441] text-[#12233F] text-[10px] font-semibold px-2 py-0.5 rounded shadow-sm flex items-center gap-1">
+                      <div className="absolute top-3 left-3 bg-[#B58A63] text-[#3A2A24] text-[10px] font-semibold px-2 py-0.5 rounded shadow-sm flex items-center gap-1">
                         <Tag size={10} /> {pct}% OFF
                       </div>
                     )}
 
                     {isColorPack && (
-                      <div className="absolute top-3 right-3 bg-[#12233F] text-white text-[10px] font-medium px-2 py-0.5 rounded">
+                      <div className="absolute top-3 right-3 bg-[#3A2A24] text-white text-[10px] font-medium px-2 py-0.5 rounded">
                         Color Pack
                       </div>
                     )}
@@ -109,28 +109,28 @@ export default async function CombosPage() {
 
                   <div className="p-4 flex flex-col flex-1 justify-between">
                     <div>
-                      <span className="text-[10px] uppercase tracking-widest text-[#B02F5E] font-medium block mb-1">
+                      <span className="text-[10px] uppercase tracking-widest text-[#B86F66] font-medium block mb-1">
                         Combo Pack
                       </span>
-                      <h3 className="font-body text-xs sm:text-sm font-medium text-[#171717] line-clamp-1 group-hover:text-[#B02F5E] transition-colors">
+                      <h3 className="font-body text-xs sm:text-sm font-medium text-[#171717] line-clamp-1 group-hover:text-[#B86F66] transition-colors">
                         {c.name}
                       </h3>
                     </div>
 
-                    <div className="mt-3 pt-2.5 border-t border-[#F5D5DB]/60 flex items-baseline justify-between">
+                    <div className="mt-3 pt-2.5 border-t border-[#E3D4D9]/60 flex items-baseline justify-between">
                       <div className="flex items-baseline gap-2">
-                        <span className="font-semibold text-sm sm:text-base text-[#12233F]">
+                        <span className="font-semibold text-sm sm:text-base text-[#3A2A24]">
                           {isColorPack && 'From '}{formatINR(displayPrice)}
                         </span>
                         {savings > 0 && (
-                          <span className="text-xs text-[#7B5D69] line-through font-light">
+                          <span className="text-xs text-[#76605F] line-through font-light">
                             {formatINR(displayOriginal)}
                           </span>
                         )}
                       </div>
 
                       {savings > 0 && (
-                        <span className="text-[10px] text-[#B02F5E] font-medium">
+                        <span className="text-[10px] text-[#B86F66] font-medium">
                           Save {formatINR(savings)}
                         </span>
                       )}

@@ -4,13 +4,7 @@ import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Image from 'next/image';
 import toast from 'react-hot-toast';
-
-const INK = '#171717';
-const INK_SOFT = '#7B5D69';
-const LINE = '#F5D5DB';
-const PAPER = '#FFF4F3';
-const NAVY = '#12233F';
-const ROSE = '#B02F5E';
+import { BotanicalSprig } from '@/components/Decor';
 
 export default function AdminLoginPage() {
   const [email, setEmail] = useState('');
@@ -37,40 +31,43 @@ export default function AdminLoginPage() {
   }
 
   return (
-    <div className="min-h-screen flex items-center justify-center px-4" style={{ background: PAPER }}>
+    <div className="relative overflow-hidden min-h-screen flex items-center justify-center px-4 bg-[#F5ECF5] paper-texture">
+      <BotanicalSprig flip className="absolute top-3 -right-8 w-44 opacity-55" />
+      <BotanicalSprig className="absolute bottom-3 -left-8 w-44 opacity-45" />
+
       <form
         onSubmit={submit}
-        className="w-full max-w-[380px] bg-white rounded-xl border border-[#F5D5DB] p-8 shadow-card"
+        className="relative z-10 w-full max-w-[400px] bg-[#FCF9FC] rounded-[30px] border border-[#E3D4D9] p-8 sm:p-9 shadow-boutique"
       >
         <div className="text-center mb-7">
-          <div className="relative w-16 h-16 mx-auto mb-3 rounded-full overflow-hidden border border-[#F5D5DB] bg-white shadow-xs">
-            <Image src="/Jai-logo.jpeg" alt="Jai Womens World" fill sizes="64px" className="object-cover" priority />
+          <div className="relative w-20 h-20 mx-auto mb-3 rounded-full overflow-hidden border border-[#E3D4D9] bg-white shadow-soft">
+            <Image src="/logo.png" alt="Stitch & Fold" fill sizes="80px" className="object-contain p-1" priority />
           </div>
-          <h1 className="font-display text-xl font-semibold text-[#12233F]">
-            Jai Womens World
+          <h1 className="font-display text-3xl font-bold text-[#3A2A24]">
+            Stitch &amp; Fold
           </h1>
-          <p className="text-xs uppercase tracking-widest text-[#B02F5E] font-medium mt-1">
+          <p className="text-[11px] uppercase tracking-[0.2em] text-[#B86F66] font-medium mt-1">
             Boutique Administration
           </p>
         </div>
 
-        <div className="space-y-3.5">
+        <div className="space-y-4">
           <div>
-            <label className="block text-xs uppercase tracking-wider font-medium text-[#7B5D69] mb-1">
+            <label className="block text-xs uppercase tracking-wider font-medium text-[#76605F] mb-1.5">
               Admin Email
             </label>
             <input
               type="email"
               required
-              placeholder="admin@jaiwomensworld.com"
+              placeholder="stitchndfold@gmail.com"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              className="w-full px-3.5 py-2.5 text-sm bg-[#FFF4F3]/40 outline-none transition-colors border border-[#F5D5DB] rounded focus:border-[#12233F] text-[#171717]"
+              className="w-full px-4 py-2.5 text-sm bg-[#F5ECF5] outline-none transition-colors border border-[#E3D4D9] rounded-full focus:border-[#B86F66] text-[#3A2A24]"
             />
           </div>
 
           <div>
-            <label className="block text-xs uppercase tracking-wider font-medium text-[#7B5D69] mb-1">
+            <label className="block text-xs uppercase tracking-wider font-medium text-[#76605F] mb-1.5">
               Password
             </label>
             <input
@@ -79,16 +76,16 @@ export default function AdminLoginPage() {
               placeholder="••••••••"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
-              className="w-full px-3.5 py-2.5 text-sm bg-[#FFF4F3]/40 outline-none transition-colors border border-[#F5D5DB] rounded focus:border-[#12233F] text-[#171717]"
+              className="w-full px-4 py-2.5 text-sm bg-[#F5ECF5] outline-none transition-colors border border-[#E3D4D9] rounded-full focus:border-[#B86F66] text-[#3A2A24]"
             />
           </div>
         </div>
 
         <button
           disabled={loading}
-          className="w-full mt-6 py-3 rounded text-xs uppercase tracking-wider font-semibold text-white transition-all shadow-boutique bg-[#12233F] hover:bg-[#B02F5E] disabled:opacity-50 disabled:cursor-not-allowed"
+          className="btn-stitched w-full mt-7 py-3 text-xs uppercase tracking-[0.14em] font-semibold"
         >
-          {loading ? 'Authenticating…' : 'Sign In to Dashboard'}
+          {loading ? 'Authenticating…' : 'Sign In to Studio'}
         </button>
       </form>
     </div>

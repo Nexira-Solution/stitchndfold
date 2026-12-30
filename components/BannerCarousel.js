@@ -2,11 +2,10 @@
 
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
-import Image from 'next/image';
-import { ChevronLeft, ChevronRight, ArrowRight, Sparkles } from 'lucide-react';
+import { ChevronLeft, ChevronRight } from 'lucide-react';
 import Hero from '@/components/home/Hero';
 
-export default function BannerCarousel({ banners = [], watchHref }) {
+export default function BannerCarousel({ banners = [] }) {
   const [index, setIndex] = useState(0);
   const [seen, setSeen] = useState(() => new Set([0]));
   const count = banners?.length || 0;
@@ -27,95 +26,116 @@ export default function BannerCarousel({ banners = [], watchHref }) {
     });
   }, [index, count]);
 
-  // No banners created in the admin yet: show the built-in landing hero
-  if (!count) return <Hero watchHref={watchHref} />;
+  if (!count) return <Hero />;
 
-  // Active Admin Banner Carousel
   return (
-    <section className="relative w-full overflow-hidden bg-[#FFF4F3] border-b border-[#F5D5DB]">
-      <div className="relative w-full grid">
-        {banners.map((b, i) => {
-          const isActive = i === index;
-          const isFirst = i === 0;
-          const shouldLoad = isActive || seen.has(i);
+    <section className="w-full bg-[#F5ECF5] py-3 sm:py-5">
+      <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8">
+        <div className="relative w-full aspect-[16/9] lg:aspect-[16/7.2] overflow-hidden rounded-2xl sm:rounded-[28px] border border-[#E3D4D9] bg-[#ECE0EC] shadow-[0_14px_34px_-16px_rgba(70,41,35,0.22)]">
+          {banners.map((b, i) => {
+            const isActive = i === index;
+            const isFirst = i === 0;
+            const shouldLoad = isActive || seen.has(i);
 
-          return (
-            <Link
-              key={b._id}
-              href={b.link || '#'}
-              className={`col-start-1 row-start-1 block w-full transition-opacity duration-700 ease-in-out ${
-                isActive ? 'opacity-100 z-10' : 'opacity-0 z-0 pointer-events-none'
-              } ${!b.link ? 'cursor-default' : 'cursor-pointer'}`}
-              tabIndex={isActive ? 0 : -1}
-              aria-hidden={!isActive}
-            >
-              {shouldLoad && (
-                <div className="relative w-full">
-                  <img
-                    src={b.image}
-                    alt={b.title || "Jai Womens World Fashion Collection"}
-                    loading={isFirst ? 'eager' : 'lazy'}
-                    fetchPriority={isFirst ? 'high' : 'auto'}
-                    decoding={isFirst ? 'sync' : 'async'}
-                    className="block w-full h-auto object-contain object-top"
+            return (
+              <Link
+                key={b._id}
+                href={b.link || '/products'}
+                className={`absolute inset-0 block w-full h-full transition-opacity duration-700 ease-in-out ${
+                  isActive ? 'opacity-100 z-10' : 'opacity-0 z-0 pointer-events-none'
+                }`}
+                tabIndex={isActive ? 0 : -1}
+                aria-hidden={!isActive}
+              >
+                {shouldLoad && (
+                  <>
+                    <img
+                      src={b.image}
+                      alt={b.title || 'Stitch & Fold Handcrafted Collection'}
+                      loading={isFirst ? 'eager' : 'lazy'}
+                      fetchPriority={isFirst ? 'high' : 'auto'}
+                      decoding={isFirst ? 'sync' : 'async'}
+                      className="block w-full h-full object-cover object-center"
+                    />
+
+                    {/* Subtle editorial gradient at bottom-left for crisp title legibility */}
+                    {(b.title || b.subtitle) && (
+                      <div
+                        aria-hidden="true"
+                        className="absolute inset-0 bg-gradient-to-tr from-[#2B1E1A]/75 via-[#3A2A24]/22 to-transparent pointer-events-none"
+                      />
+                    )}
+
+                    {/* Dynamic Title & Eyebrow from Admin Panel */}
+                    {(b.title || b.subtitle) && (
+                      <div className="absolute bottom-5 sm:bottom-9 lg:bottom-12 left-4 sm:left-10 lg:left-14 z-20 max-w-[78%] sm:max-w-xl text-[#FCF9FC]">
+                        <span className="block text-[9px] sm:text-xs font-semibold uppercase tracking-[0.22em] text-[#F5DDD5] drop-shadow-sm mb-1 sm:mb-2">
+                          {b.subtitle || 'Featured Collection'}
+                        </span>
+                        {b.title && (
+                          <h2
+                            className="font-display font-semibold text-white leading-[1.06] drop-shadow-[0_3px_14px_rgba(40,20,16,0.45)]"
+                            style={{ fontSize: 'clamp(1.25rem, 3.8vw, 3.25rem)' }}
+                          >
+                            {b.title}
+                          </h2>
+                        )}
+                      </div>
+                    )}
+                  </>
+                )}
+              </Link>
+            );
+          })}
+
+          {count > 1 && (
+            <>
+              <button
+                type="button"
+                onClick={(e) => {
+                  e.preventDefault();
+                  setIndex((i) => (i - 1 + count) % count);
+                }}
+                className="absolute left-2.5 sm:left-5 top-1/2 -translate-y-1/2 w-8 h-8 sm:w-11 sm:h-11 rounded-full flex items-center justify-center bg-white/95 hover:bg-white text-[#3A2A24] shadow-[0_6px_18px_rgba(70,41,35,0.2)] transition-all hover:scale-105 active:scale-95 z-20"
+                aria-label="Previous Banner"
+              >
+                <ChevronLeft size={18} strokeWidth={1.9} />
+              </button>
+              <button
+                type="button"
+                onClick={(e) => {
+                  e.preventDefault();
+                  setIndex((i) => (i + 1) % count);
+                }}
+                className="absolute right-2.5 sm:right-5 top-1/2 -translate-y-1/2 w-8 h-8 sm:w-11 sm:h-11 rounded-full flex items-center justify-center bg-white/95 hover:bg-white text-[#3A2A24] shadow-[0_6px_18px_rgba(70,41,35,0.2)] transition-all hover:scale-105 active:scale-95 z-20"
+                aria-label="Next Banner"
+              >
+                <ChevronRight size={18} strokeWidth={1.9} />
+              </button>
+
+              {/* White pill indicator matching reference */}
+              <div className="absolute bottom-2.5 sm:bottom-5 left-1/2 -translate-x-1/2 flex items-center gap-2 z-20 bg-[#FCF9FC]/95 shadow-sm px-3 py-1.5 rounded-full">
+                {banners.map((_, i) => (
+                  <button
+                    key={i}
+                    type="button"
+                    onClick={(e) => {
+                      e.preventDefault();
+                      setIndex(i);
+                    }}
+                    className="rounded-full transition-all duration-300"
+                    style={{
+                      height: '5px',
+                      width: i === index ? '24px' : '8px',
+                      background: i === index ? '#9A564E' : '#DDD0D6',
+                    }}
+                    aria-label={`Go to banner ${i + 1}`}
                   />
-                  {/* Subtle boutique overlay for contrast — desktop only */}
-                  {b.title && (
-                    <div className="hidden sm:block absolute inset-0 bg-gradient-to-t from-black/25 via-transparent to-transparent pointer-events-none" />
-                  )}
-
-                  {b.title && (
-                    <div className="hidden sm:block absolute bottom-6 sm:bottom-10 left-6 sm:left-12 z-20 max-w-lg text-white space-y-1">
-                      <span className="text-[10px] tracking-[0.25em] uppercase font-semibold text-[#F4A7BA] drop-shadow-sm">
-                        Featured Collection
-                      </span>
-                      <h2 className="font-display text-2xl sm:text-4xl font-semibold drop-shadow-md">
-                        {b.title}
-                      </h2>
-                    </div>
-                  )}
-                </div>
-              )}
-            </Link>
-          );
-        })}
-
-        {count > 1 && (
-          <>
-            {/* Left / Right Nav Arrows */}
-            <button
-              onClick={() => setIndex((i) => (i - 1 + count) % count)}
-              className="absolute left-3 sm:left-6 top-1/2 -translate-y-1/2 w-9 h-9 sm:w-11 sm:h-11 rounded-full flex items-center justify-center bg-white/90 hover:bg-white text-[#12233F] shadow-md border border-[#F5D5DB] transition-all z-20"
-              aria-label="Previous Slide"
-            >
-              <ChevronLeft size={18} strokeWidth={1.75} />
-            </button>
-            <button
-              onClick={() => setIndex((i) => (i + 1) % count)}
-              className="absolute right-3 sm:right-6 top-1/2 -translate-y-1/2 w-9 h-9 sm:w-11 sm:h-11 rounded-full flex items-center justify-center bg-white/90 hover:bg-white text-[#12233F] shadow-md border border-[#F5D5DB] transition-all z-20"
-              aria-label="Next Slide"
-            >
-              <ChevronRight size={18} strokeWidth={1.75} />
-            </button>
-
-            {/* Pagination Dash Indicators */}
-            <div className="absolute bottom-3 sm:bottom-5 left-1/2 -translate-x-1/2 flex items-center gap-2 z-20 bg-black/20 backdrop-blur-xs px-3 py-1.5 rounded-full">
-              {banners.map((_, i) => (
-                <button
-                  key={i}
-                  onClick={() => setIndex(i)}
-                  className="rounded-full transition-all duration-300"
-                  style={{
-                    height: '4px',
-                    width: i === index ? '24px' : '8px',
-                    background: i === index ? '#D9A441' : 'rgba(255, 255, 255, 0.6)',
-                  }}
-                  aria-label={`Go to slide ${i + 1}`}
-                />
-              ))}
-            </div>
-          </>
-        )}
+                ))}
+              </div>
+            </>
+          )}
+        </div>
       </div>
     </section>
   );
