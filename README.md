@@ -10,12 +10,12 @@ Designed around the Stitch & Fold logo palette — soft lilac-pearl (`#F5ECF5`),
 
 ### Storefront
 - **Home Page (`/`)**
+  - Active non-expired **Coupon Marquee** banner above the navbar (scrolls left-to-right, loaded directly from MongoDB)
   - Backend-driven Hero Banner Carousel (`/admin/banners`, Cloudflare R2)
   - Continuously auto-scrolling single-row Category Showcase (uniform rounded frames, pauses on hover/drag)
   - Scalloped-arch **Our Handpicked Creations** product grid (2 columns on mobile, 4 columns on desktop)
-  - Dynamic **Combo Offers**, **Customer Reviews**, and **Shop by Reels** sections (shown when populated in DB)
+  - Dynamic **Combo Offers**, **Customer Reviews**, and **Product Testimonials** video reels sections (shown when populated in DB)
   - Compact horizontal **The Art Behind Every Stitch** storytelling banner
-  - Stitched fabric-patch **Stay in the Loop** email update prompt
   - Subtle **Ambient Glow** orbs and continuously flowing **Animated Wave Dividers** (respects `prefers-reduced-motion`)
 - **Shop & Catalog (`/products`, `/category/[slug]`, `/search`)**
   - Filter drawer with category & arrival filters, sort dropdown, and pagination
@@ -23,9 +23,12 @@ Designed around the Stitch & Fold logo palette — soft lilac-pearl (`#F5ECF5`),
 - **Product Details (`/product/[slug]`)**
   - Desktop `100vh`-balanced layout with snug vertical thumbnails and exact 3-lobe scalloped arch SVG image frame (`userSpaceOnUse` clip)
   - Color swatches, rounded-square size chips, sleeve/zip/pant/shawl add-ons, size chart modal, quantity pill, **Add to Cart** & **Buy Now**, lightbox zoom, related products, and customer reviews
+  - **Per-colour × per-sleeve galleries** (up to **5 images** per sleeve option inside every colour variant; switching colour or `Full Sleeve` / `Half Sleeve` swaps the gallery and cart thumbnail immediately)
 - **Cart (`/cart`) & Checkout (`/checkout`)**
   - Responsive 2-column layout (products left, sticky order summary right)
   - Live server price & stock quote sync, wholesale discount tiers, coupon validation
+  - Admin-managed **Delivery Type** selector (`Normal Delivery — 7 days`, `Quick Delivery — 1–3 days`) with server-verified extra speed charges
+  - Auto-assigned **Regional Delivery Partner** indicator (`Tamil Nadu` → **ST Courier**, other Indian states → **Delhivery B2B**), driven from `/admin/settings`
   - Domestic (**Razorpay**) and configurable international checkout, single-row payment selector
   - Order tracking (`/orders`), printable invoices (`/invoice/[orderId]`), and courier labels (`/courier-bill/[orderId]`)
 - **Brand Pages & SEO**
@@ -37,10 +40,12 @@ Designed around the Stitch & Fold logo palette — soft lilac-pearl (`#F5ECF5`),
 
 ### Admin Studio (`/admin`)
 - Protected by JWT cookie auth (`lb_admin_token`) via `middleware.js` and `app/admin/layout.js`
-- Styled cohesively with the Stitch & Fold boutique theme (`Fraunces` + `Outfit` + logo-matched palette)
+- Styled cohesively with the Stitch & Fold boutique theme (`Fraunces` + `Outfit` + logo-matched palette), with larger left-aligned mobile logo and right-side slide-in drawer
 - **Dashboard:** Today / Weekly / Monthly sales KPIs, 14-day Recharts trend line, pending orders, top selling products, low stock alerts
-- **Catalog & Operations:** Products (variants, per-color R2 images, per-size stock, bulk upload), Categories, Size Charts, Combos, Banners, Reels, Reviews, Coupons, Orders, Inventory, Sales Reports (CSV export), AI Cofounder
-- **Store & Footer Settings (`/admin/settings`):** Store name, tagline, email, phone, WhatsApp, Instagram, address, YouTube live streams, shipping rules (weight/state/international), wholesale tiers, SEO metadata, and editable **Footer Section Settings** (headings, Explore links, Customer Care links, copyright)
+- **Catalog & Operations:**
+  - Products with **Variants — Colour, Sleeve & Images** directly below Product Details: up to **5 images per colour × sleeve** (`Full Sleeve`, `Half Sleeve`, `Elbow Sleeve`, `Sleeveless`), sleeve-required upload lock, compact square previews (`3` per row on mobile, `5` per row on desktop), and full inline validation summary
+  - Categories, Size Charts, Combos, Banners, Reels, Reviews, Coupons, Couriers (`/admin/couriers` with live regional partner rules), Orders (auto-assigned partner badge + optional **Delhivery B2B** shipment creation), Inventory, Sales Reports (CSV export), AI Cofounder
+- **Tabbed Store Settings (`/admin/settings`):** Clean 6-tab interface (**General**, **Delivery & Shipping**, **Wholesale**, **Footer & Links**, **YouTube Live**, **SEO** with live Google preview), sticky save bar & unsaved-changes badge. Controls store info, **Delivery Types & Speed Charges**, **Regional Delivery Partners** (Tamil Nadu / Other States / International), weight/state/international shipping rules, wholesale tiers, footer headings & links, YouTube live streams, and SEO metadata
 
 ---
 
@@ -86,6 +91,15 @@ R2_PUBLIC_URL=
 RAZORPAY_KEY_ID=
 RAZORPAY_KEY_SECRET=
 NEXT_PUBLIC_RAZORPAY_KEY_ID=
+
+# Optional: Delhivery B2B API (for one-click non-Tamil Nadu B2B shipments)
+# Docs: https://one.delhivery.com/developer-portal/documents/b2b/
+DELHIVERY_B2B_BASE_URL=https://btob.api.delhivery.com
+DELHIVERY_B2B_PICKUP="Stitch & Fold"
+DELHIVERY_B2B_TOKEN=
+# Or auto-login via username/password instead of a static token:
+# DELHIVERY_B2B_USERNAME=
+# DELHIVERY_B2B_PASSWORD=
 ```
 
 ### 4. Seed Initial Backend Data (Optional)
@@ -103,6 +117,12 @@ node scripts/seed-banners.js
 
 # Populate editable footer headings & links in MongoDB Settings
 node scripts/seed-footer-settings.js
+
+# Seed default regional delivery partners (ST Courier & Delhivery B2B)
+node scripts/seed-couriers.js
+
+# Seed 2 sample Hand Gloves products (2 colours × Full/Half Sleeve × 5 R2 images each)
+node scripts/seed-gloves-test.js
 ```
 
 ### 5. Run Locally
@@ -129,14 +149,15 @@ app/
   admin/           Admin studio routes (dashboard, products, categories, size-charts, orders, inventory, combos, banners, reels, reviews, coupons, reports, cofounder, settings)
   api/             Backend REST route handlers (auth, catalog, cart, orders, payment, upload, reviews, reports, settings)
 components/
-  home/            Hero, BannerCarousel, CategoryShowcase, FeaturedCarousel, NewsletterPatch
+  home/            Hero, BannerCarousel, CategoryShowcase, FeaturedCarousel
   admin/           AdminShell, ProductForm, StatusBadge, scanners & modals
   Decor.jsx        Botanical sprigs, stitch paths, sewing machine SVG, AmbientGlow, AnimatedWaveDivider
+  CouponMarquee.jsx Left-to-right scrolling coupon banner above navbar
   Navbar.js        Flat navigation bar & right-side mobile drawer
   Footer.js        Admin Settings-driven boutique footer
   ProductCard.js   Scalloped-arch boutique product card with mobile 3D flip
 models/            Mongoose schemas (Product, Category, Banner, Settings, Order, PendingOrder, Admin, Combo, Coupon, Courier, Reel, Review, SizeChart)
-lib/               Database, auth, R2, Razorpay, pricing, shipping, weight & utility helpers
+lib/               Database, auth, R2, Razorpay, Delhivery B2B, deliveryPartner, pricing, shipping, weight & utility helpers
 public/            Brand logo (logo.png), favicon.ico & editorial imagery
 scripts/           Seed & admin sync scripts
 ```
