@@ -10,7 +10,7 @@ import { buildOrderItemsAndTotals, OrderError } from '@/lib/orderCalc';
 export async function POST(req) {
   try {
     await dbConnect();
-    const { items, couponCode, state, country = 'India' } = await req.json();
+    const { items, couponCode, state, country = 'India', deliveryType = '' } = await req.json();
 
     if (!Array.isArray(items) || !items.length) {
       return NextResponse.json({ error: 'Cart is empty' }, { status: 400 });
@@ -18,7 +18,8 @@ export async function POST(req) {
 
     const r = await buildOrderItemsAndTotals(items, couponCode || '', state || '', {
       allowUndeliverable: true,
-      country: country || 'India'
+      country: country || 'India',
+      deliveryType: deliveryType || ''
     });
 
     return NextResponse.json({
@@ -30,6 +31,11 @@ export async function POST(req) {
       piecesNeededForNextTier: r.piecesNeededForNextTier,
       wholesaleEnabled: r.wholesaleEnabled,
       appliedCoupon: r.appliedCoupon,
+      baseShippingFee: r.baseShippingFee,
+      deliveryCharge: r.deliveryCharge,
+      deliveryPartner: r.deliveryPartner,
+      deliveryOption: r.deliveryOption,
+      deliveryOptions: r.deliveryOptions,
       shippingFee: r.shippingFee,
       total: r.total,
       deliverable: r.deliverable,

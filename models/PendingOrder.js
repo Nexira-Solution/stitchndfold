@@ -11,6 +11,7 @@ const PendingOrderSchema = new mongoose.Schema({
   customer: { type: mongoose.Schema.Types.Mixed, required: true },
   shippingAddress: { type: mongoose.Schema.Types.Mixed, required: true },
   couponCode: { type: String, default: '' },
+  deliveryType: { type: String, default: '' },
   createdAt: { type: Date, default: Date.now, expires: 60 * 60 * 24 }
 });
 

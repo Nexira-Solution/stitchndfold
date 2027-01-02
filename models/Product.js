@@ -6,8 +6,18 @@ const VariantSchema = new mongoose.Schema(
     colorHex: { type: String, default: '#000000' },
     images: {
       type: [{ type: String }],
-      validate: [arr => !arr || arr.length <= 3, 'Maximum 3 images allowed per variant']
+      validate: [arr => !arr || arr.length <= 5, 'Maximum 5 images allowed per variant']
     },
+    // Optional per-sleeve image galleries for this colour variant (up to 5 images each).
+    sleeveImages: [
+      {
+        sleeve: { type: String, required: true, trim: true },
+        images: {
+          type: [{ type: String }],
+          validate: [arr => !arr || arr.length <= 5, 'Maximum 5 images allowed per sleeve option']
+        }
+      }
+    ],
     // Default price for this colour. Any size without its own price uses this.
     price: { type: Number, required: true },
     compareAtPrice: { type: Number, default: 0 },

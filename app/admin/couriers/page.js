@@ -1,18 +1,27 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import toast from 'react-hot-toast';
 import { ChevronLeft, Pencil, Trash2, Star, ExternalLink } from 'lucide-react';
 import { useCouriers } from '@/lib/useCouriers';
 import { buildTrackingUrl } from '@/lib/courierUtils';
+import { getDeliveryPartnerConfig } from '@/lib/deliveryPartner';
 
-const COMMON_NAMES = ['ST Courier', 'Postal Courier'];
+const COMMON_NAMES = ['ST Courier', 'Delhivery B2B', 'Postal Courier'];
 const EMPTY = { name: '', trackingUrl: '', isDefault: false };
 
 export default function AdminCouriersPage() {
   const { couriers, loading, reload } = useCouriers();
+  const [partnerCfg, setPartnerCfg] = useState(() => getDeliveryPartnerConfig(null));
   const [form, setForm] = useState(EMPTY);
+
+  useEffect(() => {
+    fetch('/api/admin/settings')
+      .then((r) => (r.ok ? r.json() : {}))
+      .then((d) => setPartnerCfg(getDeliveryPartnerConfig(d.settings)))
+      .catch(() => {});
+  }, []);
   const [editingId, setEditingId] = useState(null);
   const [saving, setSaving] = useState(false);
   const [testAwb, setTestAwb] = useState('');
@@ -76,10 +85,45 @@ export default function AdminCouriersPage() {
         <ChevronLeft size={16} /> Orders
       </Link>
       <h1 className="font-display text-2xl font-bold text-brand-magenta mb-1">Couriers</h1>
-      <p className="text-sm text-brand-ink/60 mb-5">
+      <p className="text-sm text-brand-ink/60 mb-4">
         Set these up once. The tracking link is created automatically from each order's AWB number and is
         shared with customers.
       </p>
+
+      {/* Regional auto-assignment rules (live from /admin/settings) */}
+      <div className="card-soft p-4 mb-5 space-y-2.5">
+        <div className="flex items-center justify-between gap-2 text-xs">
+          <span className="font-semibold text-[#3A2A24]">Auto Delivery Partner Rules</span>
+          <Link href="/admin/settings" className="underline text-[#B86F66] hover:text-[#3A2A24]">
+            Edit in Settings
+          </Link>
+        </div>
+        <div className="grid sm:grid-cols-2 gap-3 text-xs">
+          <div className="p-3 rounded-xl bg-[#E6E9DF]/65 border border-[#7D8669]/25">
+            <p className="font-semibold text-[#3A2A24] mb-0.5">Tamil Nadu Orders</p>
+            <p className="text-[#5F684D]">Auto-assigned to <strong>{partnerCfg.tamilNaduPartner}</strong></p>
+          </div>
+          <div className="p-3 rounded-xl bg-[#ECE0EC]/80 border border-[#D59E96]/50">
+            <p className="font-semibold text-[#3A2A24] mb-0.5">Other Indian States</p>
+            <p className="text-[#76605F]">
+              Auto-assigned to <strong>{partnerCfg.otherStatesPartner}</strong>
+              {partnerCfg.otherStatesDocsUrl && (
+                <>
+                  {' '}·{' '}
+                  <a
+                    href={partnerCfg.otherStatesDocsUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="underline text-[#9A564E]"
+                  >
+                    API Docs
+                  </a>
+                </>
+              )}
+            </p>
+          </div>
+        </div>
+      </div>
 
       {/* Add / edit form */}
       <form onSubmit={save} className="card-soft p-4 sm:p-5 mb-5 space-y-3">

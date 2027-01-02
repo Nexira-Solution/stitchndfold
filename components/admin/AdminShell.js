@@ -74,11 +74,12 @@ export default function AdminShell({ admin, children }) {
 
       {/* Fixed Boutique Operations Sidebar */}
       <aside
-        className={`fixed z-50 inset-y-0 left-0 w-64 h-screen transform transition-transform duration-300 lg:translate-x-0 flex flex-col shadow-boutique ${
-          open ? 'translate-x-0' : '-translate-x-full'
+        className={`fixed z-50 inset-y-0 right-0 lg:right-auto lg:left-0 w-64 h-screen transform transition-transform duration-300 lg:translate-x-0 flex flex-col shadow-boutique ${
+          open ? 'translate-x-0' : 'translate-x-full'
         }`}
         style={{
           background: SIDEBAR_BG,
+          borderLeft: '1px solid rgba(235, 209, 197, 0.14)',
           borderRight: '1px solid rgba(235, 209, 197, 0.14)',
         }}
       >
@@ -174,25 +175,25 @@ export default function AdminShell({ admin, children }) {
       {/* Main Content Area */}
       <div className="flex-1 min-w-0 flex flex-col lg:pl-64">
         <header
-          className="lg:hidden sticky top-0 z-30 flex items-center justify-between px-4 py-3 border-b shadow-soft"
+          className="lg:hidden sticky top-0 z-30 flex items-center justify-between px-4 py-2.5 border-b shadow-soft"
           style={{ background: '#FCF9FC', borderColor: LINE }}
         >
           <div className="flex items-center gap-3">
-            <button
-              onClick={() => setOpen(true)}
-              className="text-[#3A2A24] p-1.5 rounded-full hover:bg-[#ECE0EC]"
-              aria-label="Open menu"
-            >
-              <Menu size={21} />
-            </button>
+            <div className="relative w-12 h-12 rounded-full overflow-hidden border border-[#E3D4D9] bg-white shrink-0">
+              <Image src="/logo.png" alt="Stitch & Fold" fill sizes="48px" className="object-contain p-0.5" />
+            </div>
             <span className="font-display font-bold text-lg text-[#3A2A24]">
               Stitch &amp; Fold Studio
             </span>
           </div>
 
-          <div className="relative w-9 h-9 rounded-full overflow-hidden border border-[#E3D4D9] bg-white">
-            <Image src="/logo.png" alt="Stitch & Fold" fill sizes="36px" className="object-contain p-0.5" />
-          </div>
+          <button
+            onClick={() => setOpen(true)}
+            className="text-[#3A2A24] p-2 rounded-full hover:bg-[#ECE0EC]"
+            aria-label="Open menu"
+          >
+            <Menu size={22} />
+          </button>
         </header>
 
         <main className="admin-theme p-4 sm:p-6 lg:p-8 max-w-7xl w-full flex-1" style={{ color: INK }}>

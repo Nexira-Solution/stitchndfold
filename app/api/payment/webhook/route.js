@@ -58,6 +58,7 @@ export async function POST(req) {
         customer: pending.customer,
         shippingAddress: pending.shippingAddress,
         couponCode: pending.couponCode,
+        deliveryType: pending.deliveryType || '',
         paymentMethod: 'razorpay',
         razorpayOrderId,
         razorpayPaymentId

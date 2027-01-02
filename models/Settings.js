@@ -1,5 +1,18 @@
 import mongoose from 'mongoose';
 
+// Delivery speed option shown at checkout (managed in /admin/settings).
+const DeliveryOptionSchema = new mongoose.Schema(
+  {
+    id: { type: String, required: true, trim: true },
+    label: { type: String, required: true, trim: true },
+    eta: { type: String, default: '', trim: true },
+    extraCharge: { type: Number, default: 0, min: 0 },
+    enabled: { type: Boolean, default: true },
+    isDefault: { type: Boolean, default: false }
+  },
+  { _id: false }
+);
+
 // Per-state shipping override. A field left null means "use the global value".
 const StateShippingSchema = new mongoose.Schema(
   {
@@ -98,6 +111,25 @@ const SettingsSchema = new mongoose.Schema(
 
     // Subtotal (₹) at or above which shipping is free. 0 = disabled.
     freeShippingAbove: { type: Number, default: 0 },
+
+    // Delivery speed options (Normal Delivery, Quick Delivery, etc.) managed in /admin/settings.
+    deliveryOptions: {
+      type: [DeliveryOptionSchema],
+      default: () => [
+        { id: 'normal', label: 'Normal Delivery', eta: '7 days', extraCharge: 0, enabled: true, isDefault: true },
+        { id: 'quick', label: 'Quick Delivery', eta: '1–3 days', extraCharge: 99, enabled: true, isDefault: false }
+      ]
+    },
+
+    // Regional delivery partner rules managed in /admin/settings -> Delivery & Shipping.
+    deliveryPartners: {
+      tamilNaduPartner: { type: String, default: 'ST Courier', trim: true },
+      tamilNaduTrackingUrl: { type: String, default: 'https://stcourier.com/track/shipment?awb={awb}', trim: true },
+      otherStatesPartner: { type: String, default: 'Delhivery B2B', trim: true },
+      otherStatesTrackingUrl: { type: String, default: 'https://www.delhivery.com/track/package/{awb}', trim: true },
+      otherStatesDocsUrl: { type: String, default: 'https://one.delhivery.com/developer-portal/documents/b2b/', trim: true },
+      internationalPartner: { type: String, default: 'International Courier', trim: true }
+    },
 
     // State-wise overrides plus a per-state "deliverable" switch.
     stateShipping: { type: [StateShippingSchema], default: [] },

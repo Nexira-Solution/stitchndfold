@@ -9,6 +9,7 @@ import { formatINR } from '@/lib/utils';
 import { buildProductIndex, resolveOrderItem } from '@/lib/orderItemResolver';
 import { normalizeIndianPhone, buildWhatsAppMessage } from '@/lib/whatsapp';
 import { buildTrackingUrl } from '@/lib/courierUtils';
+import { resolveDeliveryPartner, DELHIVERY_B2B_DOCS_URL } from '@/lib/deliveryPartner';
 import { useCouriers } from '@/lib/useCouriers';
 import OrderItemModal from '@/components/admin/OrderItemModal';
 import ScanShipModal from '@/components/admin/ScanShipModal';
@@ -23,11 +24,13 @@ export default function AdminOrderDetailPage() {
   const [order, setOrder] = useState(null);
   const [products, setProducts] = useState([]);
   const [categories, setCategories] = useState([]);
+  const [settings, setSettings] = useState(null);
   const [courier, setCourier] = useState(EMPTY_COURIER);
   const [modalItem, setModalItem] = useState(null); // { item, image, categoryName, productSku }
   const [notFound, setNotFound] = useState(false);
   const [scanOpen, setScanOpen] = useState(false);
   const [savingCourier, setSavingCourier] = useState(false);
+  const [pushingDelhivery, setPushingDelhivery] = useState(false);
 
   // WhatsApp update state
   const [waKind, setWaKind] = useState('placed');
@@ -62,6 +65,11 @@ export default function AdminOrderDetailPage() {
       .then(async (r) => (r.ok ? r.json() : { categories: [] }))
       .then((d) => setCategories(d.categories || []))
       .catch((err) => console.error('Failed to load categories', err));
+
+    fetch('/api/admin/settings')
+      .then(async (r) => (r.ok ? r.json() : { settings: null }))
+      .then((d) => setSettings(d.settings || null))
+      .catch(() => {});
   }, []);
 
   const index = useMemo(() => buildProductIndex(products), [products]);
@@ -110,6 +118,25 @@ export default function AdminOrderDetailPage() {
     }
   }
 
+  async function pushToDelhiveryB2B() {
+    setPushingDelhivery(true);
+    try {
+      const res = await fetch(`/api/orders/${id}/delhivery`, { method: 'POST' });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.error || 'Could not create Delhivery B2B shipment');
+      toast.success(
+        data.shipment?.awbNumber
+          ? `Delhivery B2B shipment created (${data.shipment.awbNumber})`
+          : 'Delhivery B2B manifest created'
+      );
+      load();
+    } catch (err) {
+      toast.error(err.message);
+    } finally {
+      setPushingDelhivery(false);
+    }
+  }
+
   function copyLink() {
     if (!courier.trackingId) return;
     navigator.clipboard?.writeText(courier.trackingId).then(
@@ -130,6 +157,7 @@ export default function AdminOrderDetailPage() {
 
   const waPhone = normalizeIndianPhone(order.customer?.phone);
   const phoneValid = !!waPhone;
+  const recommendedPartner = resolveDeliveryPartner(order.shippingAddress?.state, order.shippingAddress?.country, settings);
 
   return (
     <div className="max-w-2xl pb-8">
@@ -191,6 +219,13 @@ export default function AdminOrderDetailPage() {
         <p className="text-sm">{order.customer?.name} — {order.customer?.phone}</p>
         <p className="text-sm text-brand-ink/70">{order.shippingAddress?.line1}, {order.shippingAddress?.line2}</p>
         <p className="text-sm text-brand-ink/70">{order.shippingAddress?.city}, {order.shippingAddress?.state} - {order.shippingAddress?.pincode}</p>
+        {order.deliveryType?.label && (
+          <p className="text-xs mt-2 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#ECE0EC] text-[#3A2A24] border border-[#E3D4D9] font-medium">
+            Delivery: {order.deliveryType.label}
+            {order.deliveryType.eta ? ` (${order.deliveryType.eta})` : ''}
+            {order.deliveryType.extraCharge > 0 ? ` · +${formatINR(order.deliveryType.extraCharge)}` : ' · Standard'}
+          </p>
+        )}
         {order.customer?.phone && (
           <div className="flex gap-2 mt-3">
             <a href={`tel:${order.customer.phone}`} className="flex-1 sm:flex-none inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-lg border text-sm">
@@ -223,10 +258,39 @@ export default function AdminOrderDetailPage() {
 
       {/* Courier */}
       <div className="card-soft p-4 sm:p-5 mb-4">
-        <div className="flex items-center justify-between gap-3 mb-3">
+        <div className="flex items-center justify-between gap-3 mb-2">
           <h2 className="font-semibold">Courier Details</h2>
           <Link href="/admin/couriers" className="text-xs underline text-brand-magenta">Manage couriers</Link>
         </div>
+
+        {recommendedPartner && (
+          <div className="mb-3 flex flex-wrap items-center justify-between gap-2 px-3 py-2 rounded-xl bg-[#ECE0EC]/70 border border-[#E3D4D9] text-xs">
+            <span className="text-[#3A2A24]">
+              Auto-assigned Partner: <strong>{recommendedPartner.partner}</strong>{' '}
+              <span className="text-[#76605F]">({recommendedPartner.region})</span>
+            </span>
+            {recommendedPartner.isDelhivery && (
+              <div className="flex items-center gap-2">
+                <a
+                  href={recommendedPartner.portalUrl || DELHIVERY_B2B_DOCS_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1 text-[#9A564E] underline"
+                >
+                  API Docs <ExternalLink size={11} />
+                </a>
+                <button
+                  type="button"
+                  onClick={pushToDelhiveryB2B}
+                  disabled={pushingDelhivery}
+                  className="px-2.5 py-1 rounded-full bg-[#B86F66] text-white font-medium disabled:opacity-50"
+                >
+                  {pushingDelhivery ? 'Sending…' : 'Create B2B Shipment'}
+                </button>
+              </div>
+            )}
+          </div>
+        )}
 
         <div className="space-y-3">
           <label className="block text-xs text-brand-ink/60">

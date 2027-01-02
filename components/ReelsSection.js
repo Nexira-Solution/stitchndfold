@@ -77,10 +77,10 @@ export default function ReelsSection({ reels }) {
         {/* Section Header */}
         <div className="text-center mb-12">
           <span className="text-[11px] font-semibold uppercase tracking-[0.22em] text-[#B86F66] block mb-2">
-            Fashion In Motion
+            Real Stories &amp; Reviews
           </span>
           <h2 className="font-display text-2xl sm:text-4xl font-semibold text-[#3A2A24]">
-            Shop By Video
+            Product Testimonials
           </h2>
           <div className="flex items-center justify-center gap-3 mt-4">
             <span className="w-8 h-px bg-[#E3D4D9]" />
@@ -88,7 +88,7 @@ export default function ReelsSection({ reels }) {
             <span className="w-8 h-px bg-[#E3D4D9]" />
           </div>
           <p className="text-xs sm:text-sm text-[#76605F] font-light max-w-md mx-auto mt-3">
-            See our latest boutique arrivals draped, styled, and brought to life in high definition.
+            Hear directly from our customers and see our handcrafted pieces in real life.
           </p>
         </div>
 

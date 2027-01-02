@@ -138,11 +138,21 @@ export const POST = requireAdmin(async (req) => {
       body.sizeChart = sanitizeSizeChartPayload(body.sizeChart, categoryDoc);
     }
 
-    // Enforce max 3 images per variant
+    // Enforce max 5 images per variant and per sleeve option
     if (Array.isArray(body.variants)) {
       for (const v of body.variants) {
-        if (Array.isArray(v.images) && v.images.length > 3) {
-          return NextResponse.json({ error: 'Maximum 3 images allowed per variant' }, { status: 400 });
+        if (Array.isArray(v.images) && v.images.length > 5) {
+          return NextResponse.json({ error: 'Maximum 5 images allowed per variant' }, { status: 400 });
+        }
+        if (Array.isArray(v.sleeveImages)) {
+          for (const entry of v.sleeveImages) {
+            if (Array.isArray(entry?.images) && entry.images.length > 5) {
+              return NextResponse.json(
+                { error: `Maximum 5 images allowed for ${entry.sleeve || 'sleeve option'}` },
+                { status: 400 }
+              );
+            }
+          }
         }
       }
     }

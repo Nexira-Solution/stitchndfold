@@ -8,7 +8,6 @@ import Reel from '@/models/Reel';
 import BannerCarousel from '@/components/BannerCarousel';
 import CategoryShowcase from '@/components/home/CategoryShowcase';
 import FeaturedCarousel from '@/components/home/FeaturedCarousel';
-import NewsletterPatch from '@/components/home/NewsletterPatch';
 import Reveal from '@/components/Reveal';
 import { BotanicalSprig, StitchPath, VintageSewingMachine, AmbientGlow, AnimatedWaveDivider } from '@/components/Decor';
 import ReviewSection from '@/components/ReviewSection';
@@ -285,9 +284,6 @@ export default async function HomePage() {
           <ReelsSection reels={reels} />
         </div>
       )}
-
-      {/* ── 10. STAY IN THE LOOP (stitched fabric patch) ── */}
-      <NewsletterPatch />
     </div>
   );
 }

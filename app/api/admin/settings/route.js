@@ -71,6 +71,73 @@ function sanitizeWholesaleTiers(list) {
   return result.sort((a, b) => a.minQty - b.minQty);
 }
 
+const DEFAULT_DELIVERY_OPTIONS = [
+  { id: 'normal', label: 'Normal Delivery', eta: '7 days', extraCharge: 0, enabled: true, isDefault: true },
+  { id: 'quick', label: 'Quick Delivery', eta: '1–3 days', extraCharge: 99, enabled: true, isDefault: false }
+];
+
+function sanitizeDeliveryOptions(list) {
+  if (!Array.isArray(list)) return DEFAULT_DELIVERY_OPTIONS;
+  const seen = new Set();
+  const out = [];
+  for (const item of list) {
+    const label = String(item?.label || '').trim();
+    if (!label) continue;
+    const rawId = String(item?.id || label)
+      .trim()
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, '-')
+      .replace(/^-+|-+$/g, '');
+    const id = rawId || `option-${out.length + 1}`;
+    if (seen.has(id)) continue;
+    seen.add(id);
+    out.push({
+      id,
+      label,
+      eta: String(item?.eta || '').trim(),
+      extraCharge: Math.max(0, Number(item?.extraCharge) || 0),
+      enabled: item?.enabled !== false,
+      isDefault: Boolean(item?.isDefault)
+    });
+  }
+  if (out.length === 0) return DEFAULT_DELIVERY_OPTIONS;
+  // Ensure exactly one enabled option is marked default.
+  const enabled = out.filter((o) => o.enabled);
+  if (enabled.length > 0 && !enabled.some((o) => o.isDefault)) {
+    enabled[0].isDefault = true;
+  }
+  let defaultSeen = false;
+  for (const o of out) {
+    if (o.isDefault && o.enabled && !defaultSeen) {
+      defaultSeen = true;
+    } else {
+      o.isDefault = false;
+    }
+  }
+  return out;
+}
+
+const DEFAULT_DELIVERY_PARTNERS = {
+  tamilNaduPartner: 'ST Courier',
+  tamilNaduTrackingUrl: 'https://stcourier.com/track/shipment?awb={awb}',
+  otherStatesPartner: 'Delhivery B2B',
+  otherStatesTrackingUrl: 'https://www.delhivery.com/track/package/{awb}',
+  otherStatesDocsUrl: 'https://one.delhivery.com/developer-portal/documents/b2b/',
+  internationalPartner: 'International Courier'
+};
+
+function sanitizeDeliveryPartners(obj) {
+  const src = obj && typeof obj === 'object' ? obj : {};
+  return {
+    tamilNaduPartner: String(src.tamilNaduPartner || DEFAULT_DELIVERY_PARTNERS.tamilNaduPartner).trim(),
+    tamilNaduTrackingUrl: String(src.tamilNaduTrackingUrl ?? DEFAULT_DELIVERY_PARTNERS.tamilNaduTrackingUrl).trim(),
+    otherStatesPartner: String(src.otherStatesPartner || DEFAULT_DELIVERY_PARTNERS.otherStatesPartner).trim(),
+    otherStatesTrackingUrl: String(src.otherStatesTrackingUrl ?? DEFAULT_DELIVERY_PARTNERS.otherStatesTrackingUrl).trim(),
+    otherStatesDocsUrl: String(src.otherStatesDocsUrl ?? DEFAULT_DELIVERY_PARTNERS.otherStatesDocsUrl).trim(),
+    internationalPartner: String(src.internationalPartner || DEFAULT_DELIVERY_PARTNERS.internationalPartner).trim()
+  };
+}
+
 // Cleans the YouTube live links: trims, caps title length, and blanks any
 // URL that isn't a valid YouTube link.
 function sanitizeLiveStreams(ls) {
@@ -87,8 +154,15 @@ function sanitizeLiveStreams(ls) {
 
 export async function GET() {
   await dbConnect();
-  let settings = await Settings.findOne({ key: 'global' });
-  if (!settings) settings = await Settings.create({ key: 'global' });
+  let settings = await Settings.findOne({ key: 'global' }).lean();
+  if (!settings) {
+    const created = await Settings.create({ key: 'global' });
+    settings = created.toObject();
+  }
+  if (!Array.isArray(settings.deliveryOptions) || settings.deliveryOptions.length === 0) {
+    settings.deliveryOptions = DEFAULT_DELIVERY_OPTIONS;
+  }
+  settings.deliveryPartners = sanitizeDeliveryPartners(settings.deliveryPartners);
   return NextResponse.json({ settings });
 }
 
@@ -98,6 +172,8 @@ export const PUT = requireAdmin(async (req) => {
   if ('stateShipping' in body) body.stateShipping = sanitizeStateShipping(body.stateShipping);
   if ('internationalShipping' in body) body.internationalShipping = sanitizeInternationalShipping(body.internationalShipping);
   if ('wholesaleTiers' in body) body.wholesaleTiers = sanitizeWholesaleTiers(body.wholesaleTiers);
+  if ('deliveryOptions' in body) body.deliveryOptions = sanitizeDeliveryOptions(body.deliveryOptions);
+  if ('deliveryPartners' in body) body.deliveryPartners = sanitizeDeliveryPartners(body.deliveryPartners);
   if ('liveStreams' in body) body.liveStreams = sanitizeLiveStreams(body.liveStreams);
   const settings = await Settings.findOneAndUpdate({ key: 'global' }, body, { new: true, upsert: true });
   revalidatePath('/'); // homepage uses ISR (600s), so refresh it right away

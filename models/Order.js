@@ -76,6 +76,12 @@ const OrderSchema = new mongoose.Schema(
     wholesaleTier: { type: String, default: '' },
     couponCode: { type: String, default: '' },
     shippingFee: { type: Number, default: 0 },
+    deliveryType: {
+      id: { type: String, default: '' },
+      label: { type: String, default: '' },
+      eta: { type: String, default: '' },
+      extraCharge: { type: Number, default: 0 }
+    },
     total: Number,
     paymentMethod: { type: String, enum: ['razorpay', 'international', 'cod'], default: 'razorpay' },
     paymentStatus: { type: String, enum: ['pending', 'paid', 'failed', 'refunded'], default: 'pending' },

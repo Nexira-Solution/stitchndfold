@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import Script from 'next/script';
 import toast from 'react-hot-toast';
-import { ShieldCheck, Truck, Tag, Lock } from 'lucide-react';
+import { ShieldCheck, Truck, Tag, Lock, Zap } from 'lucide-react';
 import { useCart, cartKey } from '@/components/CartContext';
 import { BotanicalSprig } from '@/components/Decor';
 import { formatINR } from '@/lib/utils';
@@ -162,6 +162,11 @@ export default function CheckoutPage() {
   const [checkingStock, setCheckingStock] = useState(false);
 
   const [shipping, setShipping] = useState(null);
+  const [baseShipping, setBaseShipping] = useState(null);
+  const [deliveryCharge, setDeliveryCharge] = useState(0);
+  const [deliveryPartner, setDeliveryPartner] = useState(null);
+  const [deliveryOptions, setDeliveryOptions] = useState([]);
+  const [deliveryType, setDeliveryType] = useState('');
   const [freeShippingAbove, setFreeShippingAbove] = useState(null);
   const [shippingLoading, setShippingLoading] = useState(false);
   const [deliverable, setDeliverable] = useState(true);
@@ -222,11 +227,27 @@ export default function CheckoutPage() {
           couponCode: appliedCoupon,
           state: form.state,
           country: form.country || 'India',
+          deliveryType,
         }),
       });
       const data = await res.json();
       if (res.ok) {
         setShipping(data.shippingFee);
+        setBaseShipping(data.baseShippingFee ?? data.shippingFee);
+        setDeliveryCharge(data.deliveryCharge || 0);
+        setDeliveryPartner(data.deliveryPartner || null);
+        if (Array.isArray(data.deliveryOptions)) {
+          setDeliveryOptions(data.deliveryOptions);
+          if (!deliveryType && data.deliveryOption?.id) {
+            setDeliveryType(data.deliveryOption.id);
+          } else if (
+            deliveryType &&
+            data.deliveryOptions.length > 0 &&
+            !data.deliveryOptions.some((o) => o.id === deliveryType)
+          ) {
+            setDeliveryType(data.deliveryOption?.id || data.deliveryOptions[0].id);
+          }
+        }
         setFreeShippingAbove(data.freeShippingAbove);
         setDeliverable(data.deliverable !== false);
         setWholesaleDiscount(data.wholesaleDiscount || 0);
@@ -239,13 +260,15 @@ export default function CheckoutPage() {
         setDeliverable(false);
         setShippingError(data.error || 'Could not calculate shipping');
         setShipping(null);
+        setBaseShipping(null);
+        setDeliveryCharge(0);
       }
     } catch {
       toast.error('Could not calculate shipping');
     } finally {
       setShippingLoading(false);
     }
-  }, [orderItemsPayload, appliedCoupon, form.state, form.country]);
+  }, [orderItemsPayload, appliedCoupon, form.state, form.country, deliveryType]);
 
   useEffect(() => { fetchShipping(); }, [fetchShipping]);
 
@@ -403,6 +426,7 @@ export default function CheckoutPage() {
             expectedTotal: total,
             paymentMethod: activePaymentMethod,
             country: cleanForm.country,
+            deliveryType,
           }),
         });
         const orderData = await orderRes.json();
@@ -431,6 +455,7 @@ export default function CheckoutPage() {
                 shippingAddress: cleanForm,
                 couponCode: appliedCoupon,
                 paymentMethod: activePaymentMethod,
+                deliveryType,
                 razorpayOrderId: response.razorpay_order_id,
                 razorpayPaymentId: response.razorpay_payment_id,
                 razorpaySignature: response.razorpay_signature,
@@ -463,6 +488,7 @@ export default function CheckoutPage() {
             shippingAddress: cleanForm,
             couponCode: appliedCoupon,
             paymentMethod: 'cod',
+            deliveryType,
           }),
         });
         const data = await res.json();
@@ -772,6 +798,69 @@ export default function CheckoutPage() {
                 )}
               </div>
 
+              {/* Delivery Type Selector — dynamic from /admin/settings */}
+              {deliveryOptions.length > 0 && deliverable && (
+                <div className="mt-5 pt-4 border-t border-dashed border-[#E3D4D9]">
+                  <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#76605F] mb-2.5">
+                    Delivery Type
+                  </p>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                    {deliveryOptions.map((opt) => {
+                      const active = deliveryType === opt.id;
+                      const isExpress = /quick|express|fast|same|priority/i.test(`${opt.id} ${opt.label}`);
+                      return (
+                        <button
+                          key={opt.id}
+                          type="button"
+                          onClick={() => setDeliveryType(opt.id)}
+                          className="text-left flex items-center gap-2 px-2.5 py-2 rounded-2xl border transition-all cursor-pointer"
+                          style={{
+                            borderColor: active ? ACCENT : LINE,
+                            background: active ? '#FFFFFF' : '#F5ECF5',
+                            boxShadow: active ? '0 8px 18px -12px rgba(151,78,80,0.45)' : 'none',
+                          }}
+                        >
+                          <span
+                            className="w-6 h-6 rounded-full flex items-center justify-center shrink-0"
+                            style={{
+                              background: active ? (isExpress ? '#F4E1DE' : '#E6E9DF') : '#ECE0EC',
+                              color: isExpress ? RUST : OLIVE,
+                            }}
+                          >
+                            {isExpress ? <Zap size={12.5} strokeWidth={2} /> : <Truck size={12.5} strokeWidth={1.9} />}
+                          </span>
+                          <div className="flex-1 min-w-0 leading-tight">
+                            <span className="text-xs font-semibold text-[#3A2A24] block truncate">
+                              {opt.label}
+                            </span>
+                            {opt.eta && (
+                              <span className="block text-[10px] text-[#76605F] mt-0.5 truncate">
+                                {opt.eta}
+                              </span>
+                            )}
+                          </div>
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              )}
+
+              {/* Regional Delivery Partner indicator (auto-assigned from backend) */}
+              {deliverable && deliveryPartner?.partner && !isInternational && (
+                <div className="mt-3 flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-[#ECE0EC]/65 border border-[#E3D4D9] text-[11px]">
+                  <span className="text-[#76605F] font-medium">Delivery Partner</span>
+                  <span className="font-semibold text-[#3A2A24] inline-flex items-center gap-1.5">
+                    <span
+                      className="w-1.5 h-1.5 rounded-full"
+                      style={{ background: deliveryPartner.isTamilNadu ? OLIVE : ACCENT }}
+                    />
+                    {deliveryPartner.partner}
+                    <span className="text-[#76605F] font-normal">({deliveryPartner.region})</span>
+                  </span>
+                </div>
+              )}
+
               {/* Breakdown */}
               <div className="space-y-2 text-sm mt-5 pt-4 border-t border-dashed border-[#E3D4D9]">
                 <div className="flex justify-between text-[#76605F]">
@@ -797,8 +886,10 @@ export default function CheckoutPage() {
                       <span style={{ color: RUST }}>Unavailable</span>
                     ) : shippingLoading ? (
                       <span className="opacity-65 italic text-xs">Calculating…</span>
-                    ) : shipping === 0 ? (
+                    ) : baseShipping === 0 ? (
                       <span className="text-[#7D8669] font-semibold">Free</span>
+                    ) : baseShipping !== null ? (
+                      <span className="font-medium text-[#3A2A24]">{formatINR(baseShipping)}</span>
                     ) : shipping !== null ? (
                       <span className="font-medium text-[#3A2A24]">{formatINR(shipping)}</span>
                     ) : (
@@ -806,6 +897,17 @@ export default function CheckoutPage() {
                     )}
                   </span>
                 </div>
+                {deliverable && deliveryCharge > 0 && (
+                  <div className="flex justify-between text-[#9A564E]">
+                    <span>
+                      {deliveryOptions.find((o) => o.id === deliveryType)?.label || 'Express Delivery'}
+                      {deliveryOptions.find((o) => o.id === deliveryType)?.eta
+                        ? ` (${deliveryOptions.find((o) => o.id === deliveryType).eta})`
+                        : ''}
+                    </span>
+                    <span className="font-semibold">+{formatINR(deliveryCharge)}</span>
+                  </div>
+                )}
               </div>
 
               {/* Total */}

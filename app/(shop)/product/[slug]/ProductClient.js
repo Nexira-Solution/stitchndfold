@@ -61,7 +61,7 @@ export default function ProductClient({ data }) {
   const [activeSize, setActiveSize] = useState(
     () => product.variants?.[0]?.sizes?.find((s) => (s.stock || 0) > 0)?.size || ''
   );
-  const [activeSleeve, setActiveSleeve] = useState('');
+  const [activeSleeve, setActiveSleeve] = useState(() => product.sleeveOptions?.[0] || '');
   const [activeZip, setActiveZip] = useState('');
   const [activePantId, setActivePantId] = useState('');
   const [activeShawlId, setActiveShawlId] = useState('');
@@ -77,7 +77,15 @@ export default function ProductClient({ data }) {
     setMounted(true);
   }, []);
 
-  const images = activeVariant?.images || [];
+  const images = useMemo(() => {
+    const baseImages = (activeVariant?.images || []).filter(Boolean);
+    if (activeSleeve && Array.isArray(activeVariant?.sleeveImages)) {
+      const match = activeVariant.sleeveImages.find((entry) => entry?.sleeve === activeSleeve);
+      const sleeveImgs = (match?.images || []).filter(Boolean);
+      if (sleeveImgs.length > 0) return sleeveImgs;
+    }
+    return baseImages;
+  }, [activeVariant, activeSleeve]);
   const mediaList = useMemo(() => {
     const list = images.map((src) => ({ type: 'image', src }));
     if (product.video) list.push({ type: 'video', src: product.video });
@@ -172,6 +180,11 @@ export default function ProductClient({ data }) {
     setQty(1);
   }
 
+  function handleSleeveChange(sleeve) {
+    setActiveSleeve(sleeve);
+    setActiveImage(0);
+  }
+
   function handleSizeChange(size) {
     setActiveSize(size);
     const s = computeStock(activeVariant, size, activePantId, activeShawlId);
@@ -191,7 +204,7 @@ export default function ProductClient({ data }) {
   }
 
   function buildCartPayload() {
-    const rawImg = activeVariant?.images?.[0] || product.variants?.[0]?.images?.[0] || '';
+    const rawImg = images[0] || activeVariant?.images?.[0] || product.variants?.[0]?.images?.[0] || '';
     const resolvedImg = typeof rawImg === 'string' ? rawImg : Array.isArray(rawImg) ? rawImg[0] : '';
     return {
       productId: product._id,
@@ -522,7 +535,7 @@ export default function ProductClient({ data }) {
                 sleeveOptions={product.sleeveOptions}
                 zipOptions={product.zipOptions}
                 activeSleeve={activeSleeve}
-                onSleeveChange={setActiveSleeve}
+                onSleeveChange={handleSleeveChange}
                 activeZip={activeZip}
                 onZipChange={setActiveZip}
                 pantOptions={product.pantOptions}

@@ -32,6 +32,7 @@ export default function Navbar({
   categories = [],
   whatsappNumber = DEFAULT_WHATSAPP_NUMBER,
   freeShippingAbove = null,
+  coupons = [],
 }) {
   const [query, setQuery] = useState('');
   const [menuOpen, setMenuOpen] = useState(false);
@@ -76,7 +77,7 @@ export default function Navbar({
 
   return (
     <>
-      <CouponMarquee freeShippingAbove={freeShippingAbove} />
+      <CouponMarquee freeShippingAbove={freeShippingAbove} coupons={coupons} />
 
       <header
         className={`sticky top-0 z-50 transition-all duration-300 ${

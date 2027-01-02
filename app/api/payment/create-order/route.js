@@ -14,7 +14,7 @@ import { INDIAN_STATES } from '@/lib/indianStates';
 export async function POST(req) {
   try {
     await dbConnect();
-    const { items, customer, shippingAddress, couponCode, expectedTotal } = await req.json();
+    const { items, customer, shippingAddress, couponCode, expectedTotal, deliveryType = '' } = await req.json();
 
     if (!items?.length) return NextResponse.json({ error: 'Cart is empty' }, { status: 400 });
     if (!customer?.name || !customer?.phone) {
@@ -39,7 +39,7 @@ export async function POST(req) {
     }
 
     const { subtotal, discount, wholesaleDiscount, shippingFee, total, appliedCoupon, skippedIndexes, deliverable } =
-      await buildOrderItemsAndTotals(items, couponCode, shippingAddress?.state || '', { country });
+      await buildOrderItemsAndTotals(items, couponCode, shippingAddress?.state || '', { country, deliveryType });
 
     if (!deliverable) {
       return NextResponse.json({ error: `Shipping to ${country} is not supported` }, { status: 400 });
@@ -107,7 +107,8 @@ export async function POST(req) {
       items,
       customer,
       shippingAddress,
-      couponCode: couponCode || ''
+      couponCode: couponCode || '',
+      deliveryType: deliveryType || ''
     });
 
     return NextResponse.json({ order: rzpOrder, keyId: process.env.RAZORPAY_KEY_ID, total });
